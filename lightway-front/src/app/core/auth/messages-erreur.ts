@@ -1,0 +1,70 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import type { Probleme } from './auth.models';
+import { AccesReserveError } from './auth.service';
+
+export interface MessageErreur {
+  message: string;
+  /** Code métier du contrat, pour adapter l'écran (retour à l'étape 1, par exemple). */
+  code: string;
+}
+
+/** Délai Retry-After converti en texte : « 1 minute », « 15 minutes ». */
+export function formaterDelai(secondes: number): string {
+  const minutes = Math.max(1, Math.ceil(secondes / 60));
+  return minutes === 1 ? '1 minute' : `${minutes} minutes`;
+}
+
+/**
+ * Traduit une erreur de l'API en message court, préventif et actionnable (guide § 3 et § 7).
+ * Le message du serveur n'est jamais analysé : seul le code métier compte.
+ */
+export function messageErreur(erreur: unknown): MessageErreur {
+  if (erreur instanceof AccesReserveError) {
+    return {
+      code: 'ROLE_NON_AUTORISE',
+      message:
+        'Cet espace est réservé aux administrateurs. Utilisez l’application mobile Lightway.',
+    };
+  }
+  if (!(erreur instanceof HttpErrorResponse)) {
+    return { code: 'INCONNUE', message: 'Une erreur inattendue est survenue. Réessayez.' };
+  }
+  if (erreur.status === 0) {
+    return {
+      code: 'HORS_CONNEXION',
+      message: 'Connexion au serveur impossible. Vérifiez votre réseau, puis réessayez.',
+    };
+  }
+  const probleme = erreur.error as Partial<Probleme> | null;
+  const code = probleme?.code ?? `HTTP_${erreur.status}`;
+  switch (code) {
+    case 'IDENTIFIANTS_INCORRECTS':
+      return { code, message: 'Adresse e-mail ou mot de passe incorrect.' };
+    case 'TROP_DE_TENTATIVES': {
+      const delai = Number(erreur.headers.get('Retry-After'));
+      const attente =
+        Number.isFinite(delai) && delai > 0 ? formaterDelai(delai) : 'quelques minutes';
+      return { code, message: `Trop de tentatives. Réessayez dans ${attente}.` };
+    }
+    case 'COMPTE_SUSPENDU':
+      return { code, message: 'Ce compte est suspendu. Contactez un super-administrateur.' };
+    case 'COMPTE_NON_VERIFIE':
+      return {
+        code,
+        message: 'Ce compte n’est pas encore activé. Contactez un super-administrateur.',
+      };
+    case 'CODE_INVALIDE':
+      return { code, message: 'Code incorrect. Vérifiez le dernier e-mail reçu.' };
+    case 'CODE_EXPIRE':
+      return { code, message: 'Ce code a expiré. Demandez-en un nouveau.' };
+    case 'VALIDATION':
+      return { code, message: 'Vérifiez les informations saisies.' };
+    default:
+      if (erreur.status >= 500 || code === 'SERVICE_INDISPONIBLE' || code === 'DELAI_DEPASSE')
+        return {
+          code,
+          message: 'Le service est momentanément indisponible. Réessayez dans un instant.',
+        };
+      return { code, message: 'La connexion n’a pas abouti. Réessayez.' };
+  }
+}
