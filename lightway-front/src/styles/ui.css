@@ -1,0 +1,184 @@
+/*
+ * Composants de base partagés (guide § 5) : boutons, champs, messages.
+ * Variante claire pour les feuilles blanches ; le thème sombre reste la base de la page.
+ */
+
+/* ---------- Boutons ---------- */
+.lw-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  min-height: var(--control-height);
+  padding: 0 var(--space-24);
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+  font: var(--font-button);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--easing),
+    transform var(--duration-fast) var(--easing);
+}
+.lw-button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.lw-button--block {
+  width: 100%;
+}
+/* Primaire : orange, texte noir uniquement (contraste 8:1). */
+.lw-button--primary {
+  background: var(--color-primary);
+  color: var(--color-black);
+}
+.lw-button--primary:hover:not(:disabled) {
+  background: #e57300;
+}
+.lw-button--primary:disabled {
+  background: var(--color-primary-disabled);
+  color: rgb(0 0 0 / 70%);
+  cursor: not-allowed;
+}
+/* Discret : sur feuille claire, gris clair ; sur fond sombre, surface haute. */
+.lw-button--quiet {
+  background: var(--color-background-light);
+  color: var(--color-text-light);
+}
+.lw-button--quiet-dark {
+  background: var(--color-surface-dark-high);
+  color: var(--color-white);
+}
+.lw-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: var(--font-body-s);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* Anneau de focus : blanc sur fond sombre, noir sur feuille claire. */
+:focus-visible {
+  outline: 2px solid var(--color-white);
+  outline-offset: 2px;
+}
+.lw-sheet-light :focus-visible {
+  outline-color: var(--color-black);
+}
+
+/* Indicateur de chargement dans le bouton. */
+.lw-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: lw-rotation 700ms linear infinite;
+}
+@keyframes lw-rotation {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lw-spinner {
+    animation-duration: 2s;
+  }
+}
+
+/* ---------- Champs ---------- */
+.lw-field {
+  display: grid;
+  gap: var(--space-8);
+}
+.lw-field__label {
+  font: var(--font-body-s);
+  font-weight: 600;
+  color: var(--color-text-light);
+}
+.lw-field__control {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.lw-input {
+  width: 100%;
+  min-height: var(--control-height);
+  padding: 0 var(--space-16);
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--color-background-light);
+  color: var(--color-text-light);
+  font: var(--font-body);
+  transition: border-color var(--duration-fast) var(--easing);
+}
+.lw-input::placeholder {
+  color: var(--color-text-light-secondary);
+}
+.lw-input:focus {
+  border-color: var(--color-black);
+  outline: none;
+}
+.lw-input[aria-invalid='true'] {
+  border-color: var(--color-error);
+}
+.lw-input--with-action {
+  padding-right: 52px;
+}
+.lw-field__action {
+  position: absolute;
+  right: var(--space-4);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-light-secondary);
+  cursor: pointer;
+}
+.lw-field__error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin: 0;
+  font: var(--font-caption);
+  color: var(--color-error);
+}
+
+/* ---------- Message d'erreur ---------- */
+.lw-alert {
+  display: flex;
+  gap: var(--space-12);
+  align-items: flex-start;
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-image);
+  font: var(--font-body-s);
+}
+.lw-alert--error {
+  background: #fdecea;
+  color: #8f1d14;
+}
+.lw-alert--info {
+  background: var(--color-background-light);
+  color: var(--color-text-light);
+}
+.lw-alert--info .lw-alert__icon {
+  color: var(--color-info);
+}
+.lw-alert__icon {
+  flex: none;
+  margin-top: 1px;
+}
+
+.lw-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -1,0 +1,85 @@
+/*
+ * Jetons de design Lightway Cameroon (UI Design Guidelines v1.0, § 4 et § 10).
+ * Toute valeur de couleur, d'espacement, de rayon, d'ombre ou de durée passe par ces variables.
+ */
+:root {
+  /* Couleurs de marque */
+  --color-primary: #fa7e02;
+  --color-primary-disabled: #6b3d0f;
+  --color-black: #000000;
+  --color-white: #ffffff;
+
+  /* Thème sombre */
+  --color-night: #000000;
+  --color-surface-dark: #1a1a1a;
+  --color-surface-dark-high: #262626;
+  --color-border-dark: #333333;
+  --color-text-dark-secondary: #a3a3a3;
+  --color-grey: #8a8a8a;
+
+  /* Thème clair */
+  --color-background-light: #f2f2f2;
+  --color-surface-light: #ffffff;
+  --color-border-light: #d9d9d9;
+  --color-text-light: #000000;
+  --color-text-light-secondary: #5f5f5f;
+
+  /* États fonctionnels */
+  --color-success: #2fb36b;
+  --color-error: #d92d20;
+  --color-warning: #f5c518;
+  --color-info: #3d8bfd;
+
+  /* Familles d'alertes */
+  --alert-accident: #d92d20;
+  --alert-travaux: #f5c518;
+  --alert-controle: #8b5cf6;
+  --alert-infrastructure: #3d8bfd;
+  --alert-relief: #14b8a6;
+  --alert-sensible: #2fb36b;
+
+  /* Typographie : Outfit, police unique */
+  --font-family: 'Outfit', system-ui, sans-serif;
+  --font-display: 700 32px/40px var(--font-family);
+  --font-h1: 700 24px/32px var(--font-family);
+  --font-h2: 700 20px/28px var(--font-family);
+  --font-h3: 600 16px/24px var(--font-family);
+  --font-body: 400 16px/24px var(--font-family);
+  --font-body-s: 400 14px/20px var(--font-family);
+  --font-caption: 500 12px/16px var(--font-family);
+  --font-button: 600 16px/24px var(--font-family);
+
+  /* Espacements (échelle de 4 px) */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+
+  /* Rayons */
+  --radius-pill: 999px;
+  --radius-card: 24px;
+  --radius-sheet: 32px;
+  --radius-image: 16px;
+
+  /* Profondeur */
+  --shadow-sheet: 0 -8px 32px rgb(0 0 0 / 35%);
+  --shadow-floating: 0 8px 32px rgb(0 0 0 / 35%);
+
+  /* Animations */
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --easing: ease-out;
+
+  /* Cibles (web d'administration) */
+  --control-height: 44px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+  }
+}
