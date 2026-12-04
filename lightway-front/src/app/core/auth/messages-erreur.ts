@@ -18,7 +18,10 @@ export function formaterDelai(secondes: number): string {
  * Traduit une erreur de l'API en message court, préventif et actionnable (guide § 3 et § 7).
  * Le message du serveur n'est jamais analysé : seul le code métier compte.
  */
-export function messageErreur(erreur: unknown): MessageErreur {
+export function messageErreur(
+  erreur: unknown,
+  parDefaut = 'La connexion n’a pas abouti. Réessayez.',
+): MessageErreur {
   if (erreur instanceof AccesReserveError) {
     return {
       code: 'ROLE_NON_AUTORISE',
@@ -59,12 +62,41 @@ export function messageErreur(erreur: unknown): MessageErreur {
       return { code, message: 'Ce code a expiré. Demandez-en un nouveau.' };
     case 'VALIDATION':
       return { code, message: 'Vérifiez les informations saisies.' };
+    case 'NON_AUTHENTIFIE':
+      return { code, message: 'Votre session a expiré. Reconnectez-vous.' };
+    case 'ACCES_INTERDIT':
+      return { code, message: 'Cette action est réservée au super-administrateur.' };
+    case 'IDENTIFIANT_EXISTANT':
+      return { code, message: 'Un compte utilise déjà cette adresse e-mail.' };
+    case 'UTILISATEUR_INTROUVABLE':
+      return { code, message: 'Ce compte n’existe plus. Actualisez la liste.' };
+    case 'DERNIER_SUPER_ADMINISTRATEUR':
+      return {
+        code,
+        message:
+          'C’est le dernier super-administrateur actif : nommez-en un autre avant cette action.',
+      };
+    case 'ACTION_SUR_SOI':
+      return { code, message: 'Vous ne pouvez pas faire cette action sur votre propre compte.' };
+    case 'TRANSITION_INVALIDE':
+      return { code, message: 'Le statut du compte a changé entre-temps. Actualisez la liste.' };
+    case 'INVITATION_INVALIDE':
+      return {
+        code,
+        message: 'Ce lien d’activation est invalide ou a expiré. Demandez-en un nouveau.',
+      };
+    case 'MOT_DE_PASSE_FAIBLE':
+      return {
+        code,
+        message:
+          'Mot de passe trop faible : 10 caractères au moins, avec une majuscule, une minuscule et un chiffre.',
+      };
     default:
       if (erreur.status >= 500 || code === 'SERVICE_INDISPONIBLE' || code === 'DELAI_DEPASSE')
         return {
           code,
           message: 'Le service est momentanément indisponible. Réessayez dans un instant.',
         };
-      return { code, message: 'La connexion n’a pas abouti. Réessayez.' };
+      return { code, message: parDefaut };
   }
 }

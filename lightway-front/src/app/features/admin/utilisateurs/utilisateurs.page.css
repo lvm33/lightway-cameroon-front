@@ -1,0 +1,286 @@
+:host {
+  display: grid;
+  gap: var(--space-16);
+}
+
+/* ---------- Recherche et actions ---------- */
+.outils {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-16);
+}
+/* Champ de recherche : pilule de 52 px, fond #F2F2F2, loupe de 24 px (guide § 5). */
+.recherche {
+  display: flex;
+  flex: 1 1 320px;
+  align-items: center;
+  gap: var(--space-12);
+  max-width: 560px;
+  height: 52px;
+  padding: 0 var(--space-16);
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--color-background-light);
+  color: var(--color-text-light-secondary);
+}
+.recherche:focus-within {
+  border-color: var(--color-primary);
+}
+.recherche input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-light);
+  font: var(--font-body);
+  outline: none;
+}
+.recherche input::placeholder {
+  color: var(--color-text-light-secondary);
+}
+.outils .lw-button {
+  margin-left: auto;
+}
+
+/* ---------- Puces de filtre ---------- */
+.filtres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-24);
+}
+.puces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+.puce {
+  min-height: var(--control-height);
+  padding: 0 var(--space-16);
+  border: 1px solid var(--color-border-dark);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-dark);
+  color: var(--color-white);
+  font: var(--font-body-s);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--easing),
+    border-color var(--duration-fast) var(--easing);
+}
+.puce:hover {
+  border-color: var(--color-grey);
+}
+/* Sélection : orange, texte noir. */
+.puce[aria-pressed='true'] {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-black);
+  font-weight: 600;
+}
+
+/* ---------- Carte et tableau ---------- */
+.carte {
+  overflow: hidden;
+  border: 1px solid var(--color-border-dark);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-dark);
+}
+.tableau {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--font-body-s);
+}
+.tableau th {
+  padding: var(--space-16) var(--space-24);
+  border-bottom: 1px solid var(--color-border-dark);
+  color: var(--color-grey);
+  font: var(--font-caption);
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+}
+.tableau td {
+  padding: var(--space-12) var(--space-24);
+  border-bottom: 1px solid var(--color-border-dark);
+  vertical-align: middle;
+}
+.tableau tbody tr {
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--easing);
+}
+.tableau tbody tr:hover {
+  background: var(--color-surface-dark-high);
+}
+.compte {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-surface-dark-high);
+  color: var(--color-white);
+  font: var(--font-caption);
+  font-size: 14px;
+}
+.compte__texte {
+  display: grid;
+  min-width: 0;
+}
+.compte__texte strong {
+  font-weight: 600;
+}
+.compte__texte small,
+.vous {
+  color: var(--color-text-dark-secondary);
+  font: var(--font-caption);
+  overflow-wrap: anywhere;
+}
+.cellule-action {
+  width: 64px;
+  text-align: right;
+}
+.ouvrir {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-dark-secondary);
+  cursor: pointer;
+}
+.ouvrir:hover:not(:disabled) {
+  background: var(--color-surface-dark-high);
+  color: var(--color-white);
+}
+.ouvrir:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  padding: var(--space-12) var(--space-24);
+  color: var(--color-text-dark-secondary);
+  font: var(--font-body-s);
+}
+.pagination__boutons {
+  display: flex;
+  gap: var(--space-4);
+}
+
+/* ---------- Squelettes de chargement ---------- */
+.squelettes {
+  display: grid;
+}
+.squelette {
+  display: grid;
+  grid-template-columns: 40px 2fr 1fr 1fr;
+  align-items: center;
+  gap: var(--space-16);
+  padding: var(--space-16) var(--space-24);
+  border-bottom: 1px solid var(--color-border-dark);
+}
+.squelette__rond,
+.squelette__barre {
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-dark-high) 25%,
+    #303030 50%,
+    var(--color-surface-dark-high) 75%
+  );
+  background-size: 200% 100%;
+  animation: reflet 1.2s linear infinite;
+}
+.squelette__rond {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+.squelette__barre {
+  height: 12px;
+  border-radius: var(--radius-pill);
+}
+.squelette__barre--longue {
+  width: 70%;
+}
+@keyframes reflet {
+  to {
+    background-position: -200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .squelette__rond,
+  .squelette__barre {
+    animation: none;
+  }
+}
+
+/* ---------- États vide et erreur ---------- */
+.etat {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-16);
+  padding: var(--space-48) var(--space-24);
+  color: var(--color-text-dark-secondary);
+  text-align: center;
+}
+.etat__icone {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--color-surface-dark-high);
+  color: var(--color-primary);
+}
+.etat__icone--erreur {
+  color: var(--color-error);
+}
+
+/* ---------- Écrans étroits ---------- */
+@media (max-width: 1023px) {
+  .secondaire {
+    display: none;
+  }
+}
+@media (max-width: 599px) {
+  .outils .lw-button {
+    width: 100%;
+    margin-left: 0;
+  }
+  .tableau thead {
+    display: none;
+  }
+  .tableau tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-8);
+    padding: var(--space-12) var(--space-16);
+    border-bottom: 1px solid var(--color-border-dark);
+  }
+  .tableau td {
+    padding: 0;
+    border: 0;
+  }
+  .tableau td:first-child {
+    grid-column: 1 / -1;
+  }
+  .cellule-action {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .tableau td:first-child {
+    grid-column: 1;
+  }
+}

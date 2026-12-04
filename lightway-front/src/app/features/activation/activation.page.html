@@ -1,0 +1,110 @@
+<main class="page">
+  <section class="feuille lw-sheet-light" aria-labelledby="titre-activation">
+    <header class="entete">
+      <lw-logo fond="clair" />
+      <span class="badge">Espace administrateur</span>
+    </header>
+
+    @if (lienInvalide()) {
+      <div class="contenu">
+        <span class="pastille pastille--erreur"><lw-icone nom="erreur" /></span>
+        <h1 id="titre-activation" class="titre">Lien invalide ou expiré</h1>
+        <p class="sous-titre">
+          Ce lien d’activation n’est plus utilisable : il a déjà servi, il a expiré (72 h) ou il est
+          incomplet. Demandez à un super-administrateur de vous en renvoyer un.
+        </p>
+        <a class="lw-button lw-button--secondary lw-button--block" routerLink="/connexion">
+          Aller à la connexion
+        </a>
+      </div>
+    } @else {
+      <div class="contenu">
+        <h1 id="titre-activation" class="titre">Activez votre compte</h1>
+        <p class="sous-titre">
+          Choisissez le mot de passe de votre compte d’administration Lightway.
+        </p>
+
+        @if (erreur(); as message) {
+          <div class="lw-alert lw-alert--error" role="alert">
+            <lw-icone class="lw-alert__icon" nom="erreur" [taille]="20" />
+            <span>{{ message }}</span>
+          </div>
+        }
+
+        <form class="formulaire" [formGroup]="formulaire" (ngSubmit)="activer()" novalidate>
+          <div class="lw-field">
+            <label class="lw-field__label" for="nouveau-mot-de-passe">Mot de passe</label>
+            <div class="lw-field__control">
+              <input
+                id="nouveau-mot-de-passe"
+                class="lw-input lw-input--with-action"
+                [type]="visible() ? 'text' : 'password'"
+                formControlName="motDePasse"
+                autocomplete="new-password"
+                maxlength="128"
+                aria-describedby="criteres"
+              />
+              <button
+                type="button"
+                class="lw-field__action"
+                [attr.aria-pressed]="visible()"
+                [attr.aria-label]="
+                  visible() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'
+                "
+                (click)="visible.set(!visible())"
+              >
+                <lw-icone [nom]="visible() ? 'oeil-barre' : 'oeil'" [taille]="22" />
+              </button>
+            </div>
+            <ul id="criteres" class="criteres" aria-label="Règles du mot de passe">
+              @for (critere of criteres(); track critere.libelle) {
+                <li [class.critere--ok]="critere.ok">
+                  <lw-icone [nom]="critere.ok ? 'succes' : 'point'" [taille]="18" />
+                  {{ critere.libelle }}
+                  <span class="lw-visually-hidden">{{
+                    critere.ok ? '(respecté)' : '(à respecter)'
+                  }}</span>
+                </li>
+              }
+            </ul>
+          </div>
+
+          <div class="lw-field">
+            <label class="lw-field__label" for="confirmation">Confirmez le mot de passe</label>
+            <input
+              id="confirmation"
+              class="lw-input"
+              [type]="visible() ? 'text' : 'password'"
+              formControlName="confirmation"
+              autocomplete="new-password"
+              maxlength="128"
+              [attr.aria-invalid]="confirmationInvalide()"
+              [attr.aria-describedby]="confirmationInvalide() ? 'confirmation-erreur' : null"
+            />
+            @if (confirmationInvalide()) {
+              <p id="confirmation-erreur" class="lw-field__error">
+                Les deux mots de passe sont différents.
+              </p>
+            }
+          </div>
+
+          <button
+            type="submit"
+            class="lw-button lw-button--primary lw-button--block"
+            [disabled]="formulaire.invalid || chargement()"
+            [attr.aria-busy]="chargement()"
+          >
+            @if (chargement()) {
+              <span class="lw-spinner" aria-hidden="true"></span>
+              Activation…
+            } @else {
+              Activer mon compte
+            }
+          </button>
+        </form>
+      </div>
+    }
+
+    <footer class="pied">Accès réservé, connexions journalisées.</footer>
+  </section>
+</main>

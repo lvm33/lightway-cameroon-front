@@ -1,0 +1,195 @@
+<div class="outils">
+  <label class="recherche">
+    <span class="lw-visually-hidden">Rechercher un compte</span>
+    <lw-icone nom="recherche" />
+    <input
+      type="search"
+      placeholder="Nom, e-mail ou téléphone"
+      maxlength="100"
+      [value]="saisie()"
+      (input)="rechercher($any($event.target).value)"
+    />
+  </label>
+  @if (superAdministrateur()) {
+    <button type="button" class="lw-button lw-button--primary" (click)="creationOuverte.set(true)">
+      <lw-icone nom="plus" [taille]="20" />
+      Nouvel administrateur
+    </button>
+  }
+</div>
+
+<div class="filtres">
+  <div class="puces" role="group" aria-label="Filtrer par rôle">
+    @for (filtre of filtresRole; track filtre.libelle) {
+      <button
+        type="button"
+        class="puce"
+        [attr.aria-pressed]="role() === filtre.valeur"
+        (click)="filtrerRole(filtre.valeur)"
+      >
+        {{ filtre.libelle }}
+      </button>
+    }
+  </div>
+  <div class="puces" role="group" aria-label="Filtrer par statut">
+    @for (filtre of filtresStatut; track filtre.libelle) {
+      <button
+        type="button"
+        class="puce"
+        [attr.aria-pressed]="statut() === filtre.valeur"
+        (click)="filtrerStatut(filtre.valeur)"
+      >
+        {{ filtre.libelle }}
+      </button>
+    }
+  </div>
+</div>
+
+<section
+  class="carte"
+  aria-labelledby="titre-liste"
+  [attr.aria-busy]="etat().type === 'chargement'"
+>
+  <h2 id="titre-liste" class="lw-visually-hidden">Liste des comptes</h2>
+
+  @switch (etat().type) {
+    @case ('chargement') {
+      <div class="squelettes" aria-label="Chargement des comptes">
+        @for (i of squelettes; track i) {
+          <div class="squelette">
+            <span class="squelette__rond"></span>
+            <span class="squelette__barre squelette__barre--longue"></span>
+            <span class="squelette__barre"></span>
+            <span class="squelette__barre"></span>
+          </div>
+        }
+      </div>
+    }
+
+    @case ('erreur') {
+      <div class="etat" role="alert">
+        <span class="etat__icone etat__icone--erreur"><lw-icone nom="erreur" /></span>
+        <p>{{ erreurListe() }}</p>
+        <button type="button" class="lw-button lw-button--secondary-dark" (click)="reessayer()">
+          <lw-icone nom="reactiver" [taille]="20" />Réessayer
+        </button>
+      </div>
+    }
+
+    @case ('pret') {
+      @if (elements(); as liste) {
+        @if (liste.length === 0) {
+          <div class="etat">
+            <span class="etat__icone"><lw-icone nom="utilisateurs" /></span>
+            @if (filtresActifs()) {
+              <p>Aucun compte ne correspond à ces critères.</p>
+              <button
+                type="button"
+                class="lw-button lw-button--secondary-dark"
+                (click)="effacerFiltres()"
+              >
+                Effacer les filtres
+              </button>
+            } @else {
+              <p>Aucun compte pour le moment.</p>
+              @if (superAdministrateur()) {
+                <button
+                  type="button"
+                  class="lw-button lw-button--secondary-dark"
+                  (click)="creationOuverte.set(true)"
+                >
+                  <lw-icone nom="plus" [taille]="20" />Créer un administrateur
+                </button>
+              }
+            }
+          </div>
+        } @else {
+          <table class="tableau">
+            <thead>
+              <tr>
+                <th scope="col">Compte</th>
+                <th scope="col">Rôle</th>
+                <th scope="col">Statut</th>
+                <th scope="col" class="secondaire">Dernière connexion</th>
+                <th scope="col" class="secondaire">Créé le</th>
+                <th scope="col"><span class="lw-visually-hidden">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (u of liste; track u.id) {
+                <tr (click)="ouvrir(u)">
+                  <td>
+                    <span class="compte">
+                      <span class="avatar" aria-hidden="true">{{ initiales(u) }}</span>
+                      <span class="compte__texte">
+                        <strong>
+                          {{ nom(u) }}
+                          @if (u.id === acteur()?.id) {
+                            <span class="vous">(vous)</span>
+                          }
+                        </strong>
+                        <small>{{ u.email ?? u.telephone }}</small>
+                      </span>
+                    </span>
+                  </td>
+                  <td>{{ libellesRole[u.role] }}</td>
+                  <td><lw-statut-compte [statut]="u.statut" /></td>
+                  <td class="secondaire">{{ u.derniereConnexion | lwDate: true : 'Jamais' }}</td>
+                  <td class="secondaire">{{ u.creeLe | lwDate }}</td>
+                  <td class="cellule-action">
+                    <button
+                      type="button"
+                      class="ouvrir"
+                      [attr.aria-label]="'Ouvrir la fiche de ' + nom(u)"
+                      (click)="$event.stopPropagation(); ouvrir(u)"
+                    >
+                      <lw-icone nom="suivant" [taille]="20" />
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+
+          <footer class="pagination">
+            <span>{{ resume() }}</span>
+            <div class="pagination__boutons">
+              <button
+                type="button"
+                class="ouvrir"
+                aria-label="Page précédente"
+                [disabled]="page() === 1"
+                (click)="changerPage(-1)"
+              >
+                <lw-icone nom="precedent" [taille]="20" />
+              </button>
+              <button
+                type="button"
+                class="ouvrir"
+                aria-label="Page suivante"
+                [disabled]="dernierePage()"
+                (click)="changerPage(1)"
+              >
+                <lw-icone nom="suivant" [taille]="20" />
+              </button>
+            </div>
+          </footer>
+        }
+      }
+    }
+  }
+</section>
+
+@if (selection(); as u) {
+  <lw-fiche-utilisateur
+    [utilisateur]="u"
+    [acteur]="acteur()"
+    (ferme)="selection.set(null)"
+    (misAJour)="apresMiseAJour($event)"
+    (supprime)="apresSuppression()"
+  />
+}
+
+@if (creationOuverte()) {
+  <lw-creation-administrateur (ferme)="creationOuverte.set(false)" (cree)="apresCreation($event)" />
+}

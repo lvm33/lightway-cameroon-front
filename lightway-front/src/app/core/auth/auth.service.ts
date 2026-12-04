@@ -123,6 +123,14 @@ export class AuthService {
     return this.renouvellementEnCours;
   }
 
+  /**
+   * Active un compte d'administrateur avec le jeton du lien reçu par e-mail : l'administrateur
+   * choisit son mot de passe, puis se connecte normalement (second facteur compris).
+   */
+  activerCompte(jeton: string, motDePasse: string): Observable<void> {
+    return this.http.post<void>(`${URL_AUTH}/invitation/accept`, { jeton, motDePasse });
+  }
+
   /** Ferme la session côté serveur (le cookie est supprimé), puis localement. */
   deconnecter(): Observable<void> {
     return this.http.post<void>(`${URL_AUTH}/logout`, {}).pipe(

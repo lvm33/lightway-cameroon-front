@@ -37,6 +37,21 @@ describe('messageErreur', () => {
     expect(messageErreur(probleme(400, 'CODE_EXPIRE')).message).toContain('expiré');
   });
 
+  it('couvre la gestion des comptes', () => {
+    expect(messageErreur(probleme(403, 'ACCES_INTERDIT')).message).toContain(
+      'super-administrateur',
+    );
+    expect(messageErreur(probleme(409, 'IDENTIFIANT_EXISTANT')).message).toContain('déjà');
+    expect(messageErreur(probleme(409, 'DERNIER_SUPER_ADMINISTRATEUR')).message).toContain(
+      'dernier super-administrateur',
+    );
+    expect(messageErreur(probleme(410, 'INVITATION_INVALIDE')).message).toContain('expiré');
+  });
+
+  it('accepte un message par défaut propre à l’écran', () => {
+    expect(messageErreur(probleme(400, 'AUTRE'), 'Échec.').message).toBe('Échec.');
+  });
+
   it('retombe sur un message générique', () => {
     expect(messageErreur(probleme(502, 'PASSERELLE')).message).toContain('indisponible');
     expect(messageErreur(new HttpErrorResponse({ status: 418 })).code).toBe('HTTP_418');

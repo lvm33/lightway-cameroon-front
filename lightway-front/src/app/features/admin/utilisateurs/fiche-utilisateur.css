@@ -1,0 +1,126 @@
+.tiroir {
+  display: grid;
+  align-content: start;
+  gap: var(--space-24);
+  min-height: 100%;
+  padding: var(--space-32);
+}
+.entete {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-16);
+}
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-black);
+  font: var(--font-h2);
+}
+.identite {
+  flex: 1;
+  min-width: 0;
+}
+h2 {
+  font: var(--font-h1);
+  overflow-wrap: anywhere;
+}
+.vous {
+  color: var(--color-text-light-secondary);
+  font: var(--font-body);
+}
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  margin-top: var(--space-8);
+}
+.role {
+  padding: 2px var(--space-12);
+  border-radius: var(--radius-pill);
+  background: var(--color-black);
+  color: var(--color-white);
+  font: var(--font-caption);
+}
+.fermer {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-background-light);
+  color: var(--color-text-light);
+  cursor: pointer;
+}
+.details {
+  display: grid;
+  gap: var(--space-16);
+  margin: 0;
+  padding: var(--space-16) var(--space-24);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-image);
+}
+.details dt {
+  color: var(--color-text-light-secondary);
+  font: var(--font-caption);
+}
+.details dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}
+.verifie {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: #1d7a47;
+  font: var(--font-caption);
+}
+.actions {
+  display: grid;
+  gap: var(--space-8);
+}
+.actions .lw-button {
+  justify-content: flex-start;
+}
+.lecture-seule {
+  display: flex;
+  gap: var(--space-8);
+  color: var(--color-text-light-secondary);
+  font: var(--font-body-s);
+}
+.formulaire {
+  display: grid;
+  gap: var(--space-16);
+}
+h3 {
+  font: var(--font-h2);
+}
+.explication {
+  color: var(--color-text-light-secondary);
+  font: var(--font-body-s);
+}
+.pied {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-12);
+  margin-top: var(--space-8);
+}
+@media (max-width: 599px) {
+  .tiroir {
+    padding: var(--space-24) var(--space-16);
+  }
+  .pied {
+    flex-flow: column-reverse;
+  }
+}

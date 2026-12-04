@@ -47,6 +47,47 @@
   background: var(--color-surface-dark-high);
   color: var(--color-white);
 }
+/* Secondaire : contour blanc sur fond sombre, contour noir sur feuille claire. */
+.lw-button--secondary-dark {
+  border-color: var(--color-white);
+  background: transparent;
+  color: var(--color-white);
+}
+.lw-button--secondary-dark:hover:not(:disabled) {
+  background: rgb(255 255 255 / 8%);
+}
+.lw-button--secondary {
+  border-color: var(--color-black);
+  background: transparent;
+  color: var(--color-black);
+}
+.lw-button--secondary:hover:not(:disabled) {
+  background: var(--color-background-light);
+}
+/* Destructif : contour rouge (guide § 5), réservé aux actions irréversibles ou sensibles. */
+.lw-button--destructive {
+  border-color: var(--color-error);
+  background: transparent;
+  color: var(--color-error);
+}
+.lw-button--destructive:hover:not(:disabled) {
+  background: rgb(217 45 32 / 10%);
+}
+/* Bouton final d'une confirmation destructive. */
+.lw-button--destructive-plein {
+  background: var(--color-error);
+  color: var(--color-white);
+}
+.lw-button--destructive-plein:hover:not(:disabled) {
+  background: #b9251a;
+}
+.lw-button:disabled:not(.lw-button--primary) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+a.lw-button {
+  text-decoration: none;
+}
 .lw-link {
   padding: 0;
   border: 0;
@@ -181,4 +222,66 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* ---------- Listes, zones de texte ---------- */
+.lw-select {
+  appearance: none;
+  padding-right: 44px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%235f5f5f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  cursor: pointer;
+}
+.lw-textarea {
+  min-height: 112px;
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-image);
+  resize: vertical;
+}
+.lw-field__aide {
+  margin: 0;
+  font: var(--font-caption);
+  color: var(--color-text-light-secondary);
+}
+
+/* ---------- Boîtes de dialogue (feuilles claires) ---------- */
+.lw-dialog {
+  width: min(560px, calc(100vw - 2 * var(--space-16)));
+  max-height: calc(100dvh - 2 * var(--space-16));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--color-surface-light);
+  box-shadow: var(--shadow-floating);
+  color: var(--color-text-light);
+}
+.lw-dialog::backdrop {
+  background: rgb(0 0 0 / 60%);
+}
+.lw-dialog[open] {
+  animation: lw-apparition var(--duration-base) var(--easing);
+}
+/* Tiroir latéral : fiche d'un compte. */
+.lw-dialog--tiroir {
+  width: min(480px, 100vw);
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0 0 0 auto;
+  border-radius: var(--radius-card) 0 0 var(--radius-card);
+}
+.lw-dialog--tiroir[open] {
+  animation-name: lw-glissement;
+}
+@keyframes lw-apparition {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes lw-glissement {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
 }

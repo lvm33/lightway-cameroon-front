@@ -35,9 +35,11 @@ export class ConnexionPage {
   protected readonly chargement = signal(false);
   protected readonly erreur = signal<string | null>(null);
   protected readonly information = signal<string | null>(
-    this.route.snapshot.queryParamMap.get('session') === 'expiree'
-      ? 'Votre session a expiré. Reconnectez-vous.'
-      : null,
+    this.route.snapshot.queryParamMap.get('compte') === 'active'
+      ? 'Votre compte est activé. Connectez-vous avec votre nouveau mot de passe.'
+      : this.route.snapshot.queryParamMap.get('session') === 'expiree'
+        ? 'Votre session a expiré. Reconnectez-vous.'
+        : null,
   );
   protected readonly motDePasseVisible = signal(false);
   protected readonly annee = new Date().getFullYear();
