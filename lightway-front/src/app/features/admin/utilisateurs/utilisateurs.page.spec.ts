@@ -52,20 +52,31 @@ describe('UtilisateursPage', () => {
     expect(bouton('Nouvel administrateur')).toBeDefined();
   });
 
+  const ouvrirRoles = async () => {
+    ecran.querySelector<HTMLButtonElement>('lw-liste-choix button')!.click();
+    await fixture.whenStable();
+    return [...ecran.querySelectorAll<HTMLElement>('[role="option"]')];
+  };
+  const libelles = (options: HTMLElement[]) => options.map((o) => o.textContent?.trim());
+
   it('ne propose le filtre « Super-administrateur » qu’au super-administrateur', async () => {
     await creer('ADMINISTRATEUR');
-    expect(bouton('Super-administrateur')).toBeUndefined();
+    expect(libelles(await ouvrirRoles())).not.toContain('Super-administrateur');
     TestBed.resetTestingModule();
     await creer('SUPER_ADMINISTRATEUR');
-    expect(bouton('Super-administrateur')).toBeDefined();
+    expect(libelles(await ouvrirRoles())).toContain('Super-administrateur');
   });
 
-  it('filtre par rôle et revient à la première page', async () => {
+  it('filtre par rôle, revient à la première page et numérote les lignes', async () => {
     await creer('ADMINISTRATEUR');
-    const puce = bouton('Administrateurs')!;
-    puce.click();
+    expect(ecran.querySelector('tbody td.numero')?.textContent?.trim()).toBe('01');
+    const options = await ouvrirRoles();
+    options.find((o) => o.textContent?.includes('Administrateurs'))!.click();
     await fixture.whenStable();
-    expect(puce.getAttribute('aria-pressed')).toBe('true');
+    const declencheur = ecran.querySelector('lw-liste-choix button')!;
+    expect(declencheur.textContent).toContain('Administrateurs');
+    expect(declencheur.classList).toContain('declencheur--actif');
+    expect(ecran.querySelector('[role="listbox"]')).toBeNull();
     expect(comptes.lister).toHaveBeenLastCalledWith({
       page: 1,
       taille: 20,

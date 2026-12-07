@@ -1,22 +1,30 @@
 :host {
   display: grid;
-  gap: var(--space-16);
+  gap: var(--space-24);
 }
 
-/* ---------- Recherche et actions ---------- */
+/* ---------- Barre d'outils : recherche à gauche, filtre et action à droite ---------- */
 .outils {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-16);
+  justify-content: space-between;
+  gap: var(--space-12) var(--space-16);
+}
+.outils__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
 }
 /* Champ de recherche : pilule de 52 px, fond #F2F2F2, loupe de 24 px (guide § 5). */
 .recherche {
   display: flex;
-  flex: 1 1 320px;
+  flex: 1 1 240px;
+  min-width: 0;
   align-items: center;
   gap: var(--space-12);
-  max-width: 560px;
+  max-width: 420px;
   height: 52px;
   padding: 0 var(--space-16);
   border: 2px solid transparent;
@@ -36,81 +44,98 @@
   font: var(--font-body);
   outline: none;
 }
-.recherche input::placeholder {
-  color: var(--color-text-light-secondary);
+
+/* ---------- Carte de la liste ---------- */
+.carte {
+  display: grid;
+  gap: var(--space-16);
+  padding: var(--space-24);
+  border: 1px solid var(--color-border-dark);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-dark);
 }
-.outils .lw-button {
-  margin-left: auto;
+.carte__entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+}
+.carte__titre {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-12);
+}
+.carte__titre h2 {
+  margin: 0;
+  font: var(--font-h2);
+}
+.compteur {
+  color: var(--color-text-dark-secondary);
+  font: var(--font-body-s);
 }
 
-/* ---------- Puces de filtre ---------- */
-.filtres {
+/* Statut : contrôle segmenté, segment choisi orange et texte noir. */
+.segments {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-8) var(--space-24);
-}
-.puces {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-8);
-}
-.puce {
-  min-height: var(--control-height);
-  padding: 0 var(--space-16);
-  border: 1px solid var(--color-border-dark);
+  gap: var(--space-4);
+  padding: var(--space-4);
   border-radius: var(--radius-pill);
-  background: var(--color-surface-dark);
-  color: var(--color-white);
+  background: var(--color-surface-dark-high);
+}
+.segment {
+  min-height: 36px;
+  padding: 0 var(--space-16);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-dark-secondary);
   font: var(--font-body-s);
   font-weight: 500;
   cursor: pointer;
-  transition:
-    background-color var(--duration-fast) var(--easing),
-    border-color var(--duration-fast) var(--easing);
 }
-.puce:hover {
-  border-color: var(--color-grey);
-}
-/* Sélection : orange, texte noir. */
-.puce[aria-pressed='true'] {
-  border-color: var(--color-primary);
+.segment[aria-pressed='true'] {
   background: var(--color-primary);
   color: var(--color-black);
   font-weight: 600;
 }
 
-/* ---------- Carte et tableau ---------- */
-.carte {
-  overflow: hidden;
-  border: 1px solid var(--color-border-dark);
-  border-radius: var(--radius-card);
-  background: var(--color-surface-dark);
-}
+/* ---------- Tableau : une ligne arrondie par compte ---------- */
 .tableau {
   width: 100%;
-  border-collapse: collapse;
+  margin: calc(-1 * var(--space-8)) 0;
+  border-collapse: separate;
+  border-spacing: 0 var(--space-8);
   font: var(--font-body-s);
 }
 .tableau th {
-  padding: var(--space-16) var(--space-24);
-  border-bottom: 1px solid var(--color-border-dark);
+  padding: 0 var(--space-16);
   color: var(--color-grey);
   font: var(--font-caption);
-  letter-spacing: 0.04em;
   text-align: left;
-  text-transform: uppercase;
 }
 .tableau td {
-  padding: var(--space-12) var(--space-24);
-  border-bottom: 1px solid var(--color-border-dark);
+  padding: var(--space-12) var(--space-16);
+  background: var(--color-surface-dark-high);
   vertical-align: middle;
+}
+.tableau td:first-child {
+  border-radius: var(--radius-image) 0 0 var(--radius-image);
+}
+.tableau td:last-child {
+  border-radius: 0 var(--radius-image) var(--radius-image) 0;
 }
 .tableau tbody tr {
   cursor: pointer;
-  transition: background-color var(--duration-fast) var(--easing);
 }
-.tableau tbody tr:hover {
-  background: var(--color-surface-dark-high);
+.tableau tbody tr:hover td {
+  background: var(--color-border-dark);
+}
+.tableau .numero {
+  width: 48px;
+  color: var(--color-text-dark-secondary);
+  font-variant-numeric: tabular-nums;
 }
 .compte {
   display: flex;
@@ -124,8 +149,7 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--color-surface-dark-high);
-  color: var(--color-white);
+  background: var(--color-surface-dark);
   font: var(--font-caption);
   font-size: 14px;
 }
@@ -137,31 +161,41 @@
   font-weight: 600;
 }
 .compte__texte small,
-.vous {
+.vous,
+.tableau td.secondaire {
   color: var(--color-text-dark-secondary);
+}
+.compte__texte small,
+.vous {
   font: var(--font-caption);
   overflow-wrap: anywhere;
 }
 .cellule-action {
-  width: 64px;
+  width: 72px;
   text-align: right;
 }
-.ouvrir {
+
+/* Boutons ronds : ouvrir une fiche, changer de page. */
+.rond {
   display: inline-grid;
   place-items: center;
   width: 44px;
   height: 44px;
   border: 0;
   border-radius: 50%;
-  background: transparent;
-  color: var(--color-text-dark-secondary);
+  background: var(--color-surface-dark);
+  color: var(--color-white);
   cursor: pointer;
 }
-.ouvrir:hover:not(:disabled) {
+.rond--gris {
   background: var(--color-surface-dark-high);
-  color: var(--color-white);
 }
-.ouvrir:disabled {
+.rond:hover:not(:disabled),
+.tableau tbody tr:hover .rond {
+  background: var(--color-white);
+  color: var(--color-black);
+}
+.rond:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
@@ -170,34 +204,35 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-16);
-  padding: var(--space-12) var(--space-24);
   color: var(--color-text-dark-secondary);
   font: var(--font-body-s);
 }
 .pagination__boutons {
   display: flex;
-  gap: var(--space-4);
+  gap: var(--space-8);
 }
 
 /* ---------- Squelettes de chargement ---------- */
 .squelettes {
   display: grid;
+  gap: var(--space-8);
 }
 .squelette {
   display: grid;
   grid-template-columns: 40px 2fr 1fr 1fr;
   align-items: center;
   gap: var(--space-16);
-  padding: var(--space-16) var(--space-24);
-  border-bottom: 1px solid var(--color-border-dark);
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-image);
+  background: var(--color-surface-dark-high);
 }
 .squelette__rond,
 .squelette__barre {
   background: linear-gradient(
     90deg,
-    var(--color-surface-dark-high) 25%,
-    #303030 50%,
-    var(--color-surface-dark-high) 75%
+    var(--color-border-dark) 25%,
+    var(--color-grey) 50%,
+    var(--color-border-dark) 75%
   );
   background-size: 200% 100%;
   animation: reflet 1.2s linear infinite;
@@ -250,37 +285,46 @@
 
 /* ---------- Écrans étroits ---------- */
 @media (max-width: 1023px) {
-  .secondaire {
+  .tableau .secondaire {
     display: none;
   }
 }
 @media (max-width: 599px) {
-  .outils .lw-button {
-    width: 100%;
-    margin-left: 0;
+  .carte {
+    padding: var(--space-16);
   }
-  .tableau thead {
+  .recherche,
+  .outils__actions,
+  .outils .lw-button {
+    max-width: none;
+    width: 100%;
+  }
+  .tableau thead,
+  .tableau .numero {
     display: none;
+  }
+  .tableau,
+  .tableau tbody {
+    display: grid;
+    gap: var(--space-8);
+    margin: 0;
   }
   .tableau tr {
     display: grid;
     grid-template-columns: 1fr auto;
     gap: var(--space-8);
     padding: var(--space-12) var(--space-16);
-    border-bottom: 1px solid var(--color-border-dark);
+    border-radius: var(--radius-image);
+    background: var(--color-surface-dark-high);
   }
-  .tableau td {
+  .tableau td,
+  .tableau tbody tr:hover td {
     padding: 0;
-    border: 0;
-  }
-  .tableau td:first-child {
-    grid-column: 1 / -1;
+    border-radius: 0;
+    background: transparent;
   }
   .cellule-action {
     grid-row: 1;
     grid-column: 2;
-  }
-  .tableau td:first-child {
-    grid-column: 1;
   }
 }

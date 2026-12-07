@@ -10,36 +10,22 @@
       (input)="rechercher($any($event.target).value)"
     />
   </label>
-  @if (superAdministrateur()) {
-    <button type="button" class="lw-button lw-button--primary" (click)="creationOuverte.set(true)">
-      <lw-icone nom="plus" [taille]="20" />
-      Nouvel administrateur
-    </button>
-  }
-</div>
-
-<div class="filtres">
-  <div class="puces" role="group" aria-label="Filtrer par rôle">
-    @for (filtre of filtresRole(); track filtre.libelle) {
+  <div class="outils__actions">
+    <lw-liste-choix
+      etiquette="Filtrer par rôle"
+      [options]="filtresRole()"
+      [valeur]="role()"
+      [actif]="!!role()"
+      (choix)="filtrerRole($event)"
+    />
+    @if (superAdministrateur()) {
       <button
         type="button"
-        class="puce"
-        [attr.aria-pressed]="role() === filtre.valeur"
-        (click)="filtrerRole(filtre.valeur)"
+        class="lw-button lw-button--primary"
+        (click)="creationOuverte.set(true)"
       >
-        {{ filtre.libelle }}
-      </button>
-    }
-  </div>
-  <div class="puces" role="group" aria-label="Filtrer par statut">
-    @for (filtre of filtresStatut; track filtre.libelle) {
-      <button
-        type="button"
-        class="puce"
-        [attr.aria-pressed]="statut() === filtre.valeur"
-        (click)="filtrerStatut(filtre.valeur)"
-      >
-        {{ filtre.libelle }}
+        <lw-icone nom="plus" [taille]="20" />
+        Nouvel administrateur
       </button>
     }
   </div>
@@ -50,7 +36,26 @@
   aria-labelledby="titre-liste"
   [attr.aria-busy]="etat().type === 'chargement'"
 >
-  <h2 id="titre-liste" class="lw-visually-hidden">Liste des comptes</h2>
+  <header class="carte__entete">
+    <div class="carte__titre">
+      <h2 id="titre-liste">Liste des comptes</h2>
+      @if (total() !== null) {
+        <span class="compteur">{{ total() }} compte{{ total() === 1 ? '' : 's' }}</span>
+      }
+    </div>
+    <div class="segments" role="group" aria-label="Filtrer par statut">
+      @for (filtre of filtresStatut; track filtre.libelle) {
+        <button
+          type="button"
+          class="segment"
+          [attr.aria-pressed]="statut() === filtre.valeur"
+          (click)="filtrerStatut(filtre.valeur)"
+        >
+          {{ filtre.libelle }}
+        </button>
+      }
+    </div>
+  </header>
 
   @switch (etat().type) {
     @case ('chargement') {
@@ -107,6 +112,7 @@
           <table class="tableau">
             <thead>
               <tr>
+                <th scope="col" class="numero">N°</th>
                 <th scope="col">Compte</th>
                 <th scope="col">Rôle</th>
                 <th scope="col">Statut</th>
@@ -116,11 +122,14 @@
               </tr>
             </thead>
             <tbody>
-              @for (u of liste; track u.id) {
+              @for (u of liste; track u.id; let i = $index) {
                 <tr (click)="ouvrir(u)">
+                  <td class="numero">{{ numero(i) }}</td>
                   <td>
                     <span class="compte">
-                      <span class="avatar" aria-hidden="true">{{ initiales(u) }}</span>
+                      <span class="avatar" aria-hidden="true">
+                        {{ initiales(u) }}
+                      </span>
                       <span class="compte__texte">
                         <strong>
                           {{ nom(u) }}
@@ -139,7 +148,7 @@
                   <td class="cellule-action">
                     <button
                       type="button"
-                      class="ouvrir"
+                      class="rond"
                       [attr.aria-label]="'Ouvrir la fiche de ' + nom(u)"
                       (click)="$event.stopPropagation(); ouvrir(u)"
                     >
@@ -156,7 +165,7 @@
             <div class="pagination__boutons">
               <button
                 type="button"
-                class="ouvrir"
+                class="rond rond--gris"
                 aria-label="Page précédente"
                 [disabled]="page() === 1"
                 (click)="changerPage(-1)"
@@ -165,7 +174,7 @@
               </button>
               <button
                 type="button"
-                class="ouvrir"
+                class="rond rond--gris"
                 aria-label="Page suivante"
                 [disabled]="dernierePage()"
                 (click)="changerPage(1)"

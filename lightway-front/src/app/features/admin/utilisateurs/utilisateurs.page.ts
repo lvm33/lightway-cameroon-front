@@ -16,6 +16,7 @@ import {
 import { ComptesService } from '../../../core/comptes/comptes.service';
 import { DatePipe } from '../../../shared/format/date.pipe';
 import { Icone } from '../../../shared/icone/icone';
+import { ListeChoix, type OptionChoix } from '../../../shared/liste-choix/liste-choix';
 import { ToastService } from '../../../shared/toast/toast.service';
 import { CreationAdministrateurDialog } from './creation-administrateur.dialog';
 import { FicheUtilisateur } from './fiche-utilisateur';
@@ -28,11 +29,11 @@ interface Filtre<T> {
   libelle: string;
 }
 
-const FILTRES_ROLE: readonly Filtre<Role>[] = [
-  { valeur: undefined, libelle: 'Tous les rôles' },
-  { valeur: 'CONDUCTEUR', libelle: 'Conducteurs' },
-  { valeur: 'ADMINISTRATEUR', libelle: 'Administrateurs' },
-  { valeur: 'SUPER_ADMINISTRATEUR', libelle: 'Super-administrateur' },
+const FILTRES_ROLE: readonly OptionChoix<Role | undefined>[] = [
+  { valeur: undefined, libelle: 'Tous les rôles', icone: 'utilisateurs', separateur: true },
+  { valeur: 'CONDUCTEUR', libelle: 'Conducteurs', icone: 'volant' },
+  { valeur: 'ADMINISTRATEUR', libelle: 'Administrateurs', icone: 'bouclier' },
+  { valeur: 'SUPER_ADMINISTRATEUR', libelle: 'Super-administrateur', icone: 'couronne' },
 ];
 
 const FILTRES_STATUT: readonly Filtre<StatutCompte>[] = [
@@ -54,7 +55,14 @@ type Etat =
  */
 @Component({
   selector: 'lw-utilisateurs-page',
-  imports: [Icone, DatePipe, StatutCompteBadge, FicheUtilisateur, CreationAdministrateurDialog],
+  imports: [
+    Icone,
+    ListeChoix,
+    DatePipe,
+    StatutCompteBadge,
+    FicheUtilisateur,
+    CreationAdministrateurDialog,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './utilisateurs.page.html',
   styleUrl: './utilisateurs.page.css',
@@ -102,6 +110,10 @@ export class UtilisateursPage {
   protected readonly erreurListe = computed(() => {
     const etat = this.etat();
     return etat.type === 'erreur' ? etat.message : '';
+  });
+  protected readonly total = computed(() => {
+    const etat = this.etat();
+    return etat.type === 'pret' ? etat.page.total : null;
   });
   protected readonly resume = computed(() => {
     const etat = this.etat();
@@ -161,6 +173,13 @@ export class UtilisateursPage {
   protected filtrerRole(role: Role | undefined): void {
     this.role.set(role);
     this.page.set(1);
+  }
+
+  /** Numéro de la ligne dans l'ensemble des résultats, sur deux chiffres (01, 02…). */
+  protected numero(index: number): string {
+    const etat = this.etat();
+    const debut = etat.type === 'pret' ? (etat.page.page - 1) * etat.page.taille : 0;
+    return String(debut + index + 1).padStart(2, '0');
   }
 
   protected filtrerStatut(statut: StatutCompte | undefined): void {
