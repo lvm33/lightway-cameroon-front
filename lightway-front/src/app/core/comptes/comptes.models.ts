@@ -83,10 +83,10 @@ export interface Acteur {
 /**
  * Actions permises, miroir des règles du serveur (RG-AUTH-07 et RG-AUTH-08) pour n'afficher
  * que ce qui aboutira. Le serveur reste seul juge : il relit les droits à chaque appel.
+ * Il n'y a qu'un super-administrateur : aucun rôle ne se change depuis l'administration.
  */
 export interface DroitsSurCompte {
   modifier: boolean;
-  changerRole: boolean;
   suspendre: boolean;
   reactiver: boolean;
   supprimer: boolean;
@@ -96,7 +96,6 @@ export interface DroitsSurCompte {
 export function droitsSur(acteur: Acteur | null, cible: UtilisateurAdmin): DroitsSurCompte {
   const aucun: DroitsSurCompte = {
     modifier: false,
-    changerRole: false,
     suspendre: false,
     reactiver: false,
     supprimer: false,
@@ -110,7 +109,6 @@ export function droitsSur(acteur: Acteur | null, cible: UtilisateurAdmin): Droit
   const gere = !cibleAdmin || superAdmin;
   return {
     modifier: gere,
-    changerRole: superAdmin && cibleAdmin && !soi,
     suspendre: gere && !soi && (cible.statut === 'ACTIF' || cible.statut === 'EN_ATTENTE'),
     reactiver: gere && !soi && cible.statut === 'SUSPENDU',
     supprimer: gere && !soi,

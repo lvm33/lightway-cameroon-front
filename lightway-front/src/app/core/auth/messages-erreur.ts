@@ -73,8 +73,12 @@ export function messageErreur(
     case 'DERNIER_SUPER_ADMINISTRATEUR':
       return {
         code,
-        message:
-          'C’est le dernier super-administrateur actif : nommez-en un autre avant cette action.',
+        message: 'Le super-administrateur ne peut être ni suspendu, ni supprimé, ni rétrogradé.',
+      };
+    case 'SUPER_ADMINISTRATEUR_UNIQUE':
+      return {
+        code,
+        message: 'La plateforme n’a qu’un super-administrateur : ce compte reste administrateur.',
       };
     case 'ACTION_SUR_SOI':
       return { code, message: 'Vous ne pouvez pas faire cette action sur votre propre compte.' };

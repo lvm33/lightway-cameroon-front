@@ -47,7 +47,7 @@ describe('FicheUtilisateur', () => {
     await creer(compte({ id: 'a2', role: 'ADMINISTRATEUR' }), { id: 'a1', role: 'ADMINISTRATEUR' });
     expect(bouton('Suspendre')).toBeUndefined();
     expect(bouton('Supprimer')).toBeUndefined();
-    expect(ecran.textContent).toContain('Seul un super-administrateur');
+    expect(ecran.textContent).toContain('Seul le super-administrateur');
   });
 
   it('suspend après saisie d’un motif', async () => {
@@ -80,24 +80,19 @@ describe('FicheUtilisateur', () => {
   });
 
   it('affiche l’erreur du serveur', async () => {
-    await creer(compte({ id: 's2', role: 'SUPER_ADMINISTRATEUR' }), {
-      id: 's1',
-      role: 'SUPER_ADMINISTRATEUR',
-    });
+    await creer(compte(), { id: 'a1', role: 'ADMINISTRATEUR' });
     comptes['supprimer'].mockReturnValue(
       throwError(
         () =>
           new HttpErrorResponse({
-            status: 409,
-            error: { code: 'DERNIER_SUPER_ADMINISTRATEUR' },
+            status: 404,
+            error: { code: 'UTILISATEUR_INTROUVABLE' },
           }),
       ),
     );
     await cliquer('Supprimer');
     await cliquer('Supprimer définitivement');
-    expect(ecran.querySelector('[role="alert"]')?.textContent).toContain(
-      'dernier super-administrateur',
-    );
+    expect(ecran.querySelector('[role="alert"]')?.textContent).toContain('n’existe plus');
   });
 
   it('renvoie le lien d’un administrateur en attente', async () => {

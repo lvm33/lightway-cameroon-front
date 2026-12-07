@@ -8,7 +8,6 @@ describe('droitsSur', () => {
   it('laisse un administrateur gérer un conducteur', () => {
     expect(droitsSur(admin, compte())).toEqual({
       modifier: true,
-      changerRole: false,
       suspendre: true,
       reactiver: false,
       supprimer: true,
@@ -25,7 +24,6 @@ describe('droitsSur', () => {
     expect(Object.values(droitsSur(admin, cible)).some(Boolean)).toBe(false);
     expect(droitsSur(superAdmin, cible)).toEqual({
       modifier: true,
-      changerRole: true,
       suspendre: true,
       reactiver: false,
       supprimer: true,
@@ -37,7 +35,6 @@ describe('droitsSur', () => {
     const soi = compte({ id: 's1', role: 'SUPER_ADMINISTRATEUR' });
     expect(droitsSur(superAdmin, soi)).toEqual({
       modifier: true,
-      changerRole: false,
       suspendre: false,
       reactiver: false,
       supprimer: false,

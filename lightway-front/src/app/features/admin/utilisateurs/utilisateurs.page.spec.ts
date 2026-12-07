@@ -52,6 +52,14 @@ describe('UtilisateursPage', () => {
     expect(bouton('Nouvel administrateur')).toBeDefined();
   });
 
+  it('ne propose le filtre « Super-administrateur » qu’au super-administrateur', async () => {
+    await creer('ADMINISTRATEUR');
+    expect(bouton('Super-administrateur')).toBeUndefined();
+    TestBed.resetTestingModule();
+    await creer('SUPER_ADMINISTRATEUR');
+    expect(bouton('Super-administrateur')).toBeDefined();
+  });
+
   it('filtre par rôle et revient à la première page', async () => {
     await creer('ADMINISTRATEUR');
     const puce = bouton('Administrateurs')!;

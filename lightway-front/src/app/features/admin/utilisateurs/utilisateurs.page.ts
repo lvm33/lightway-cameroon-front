@@ -32,7 +32,7 @@ const FILTRES_ROLE: readonly Filtre<Role>[] = [
   { valeur: undefined, libelle: 'Tous les rôles' },
   { valeur: 'CONDUCTEUR', libelle: 'Conducteurs' },
   { valeur: 'ADMINISTRATEUR', libelle: 'Administrateurs' },
-  { valeur: 'SUPER_ADMINISTRATEUR', libelle: 'Super-administrateurs' },
+  { valeur: 'SUPER_ADMINISTRATEUR', libelle: 'Super-administrateur' },
 ];
 
 const FILTRES_STATUT: readonly Filtre<StatutCompte>[] = [
@@ -64,7 +64,12 @@ export class UtilisateursPage {
   private readonly auth = inject(AuthService);
   private readonly toasts = inject(ToastService);
 
-  protected readonly filtresRole = FILTRES_ROLE;
+  /** Le super-administrateur est invisible pour les administrateurs : pas de filtre pour lui. */
+  protected readonly filtresRole = computed(() =>
+    this.superAdministrateur()
+      ? FILTRES_ROLE
+      : FILTRES_ROLE.filter((f) => f.valeur !== 'SUPER_ADMINISTRATEUR'),
+  );
   protected readonly filtresStatut = FILTRES_STATUT;
   protected readonly libellesRole = LIBELLES_ROLE;
   protected readonly squelettes = Array.from({ length: 6 }, (_, i) => i);

@@ -20,7 +20,7 @@
 
 <div class="filtres">
   <div class="puces" role="group" aria-label="Filtrer par rôle">
-    @for (filtre of filtresRole; track filtre.libelle) {
+    @for (filtre of filtresRole(); track filtre.libelle) {
       <button
         type="button"
         class="puce"

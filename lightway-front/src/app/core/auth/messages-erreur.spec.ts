@@ -43,7 +43,10 @@ describe('messageErreur', () => {
     );
     expect(messageErreur(probleme(409, 'IDENTIFIANT_EXISTANT')).message).toContain('déjà');
     expect(messageErreur(probleme(409, 'DERNIER_SUPER_ADMINISTRATEUR')).message).toContain(
-      'dernier super-administrateur',
+      'ni suspendu, ni supprimé',
+    );
+    expect(messageErreur(probleme(409, 'SUPER_ADMINISTRATEUR_UNIQUE')).message).toContain(
+      'qu’un super-administrateur',
     );
     expect(messageErreur(probleme(410, 'INVITATION_INVALIDE')).message).toContain('expiré');
   });

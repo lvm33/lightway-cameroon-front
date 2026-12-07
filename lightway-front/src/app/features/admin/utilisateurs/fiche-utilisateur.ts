@@ -24,7 +24,6 @@ import {
   LIBELLES_ROLE,
   type ModificationUtilisateur,
   nomComplet,
-  type RoleAdministration,
   type UtilisateurAdmin,
 } from '../../../core/comptes/comptes.models';
 import { ComptesService } from '../../../core/comptes/comptes.service';
@@ -84,7 +83,7 @@ export class FicheUtilisateur {
     if (compte.statut === 'SUPPRIME')
       return 'Ce compte est supprimé : il reste visible pour l’historique.';
     if (estRoleAdministration(compte.role) && this.acteur()?.role !== 'SUPER_ADMINISTRATEUR')
-      return 'Seul un super-administrateur gère les comptes d’administration.';
+      return 'Seul le super-administrateur gère les comptes d’administration.';
     return null;
   });
 
@@ -92,7 +91,6 @@ export class FicheUtilisateur {
     prenom: ['', NOM],
     nom: ['', NOM],
     langue: ['fr' as Langue, Validators.required],
-    role: ['ADMINISTRATEUR' as RoleAdministration],
   });
 
   protected readonly suspension = this.fb.group({
@@ -115,7 +113,6 @@ export class FicheUtilisateur {
         prenom: c.prenom,
         nom: c.nom,
         langue: c.langue,
-        role: estRoleAdministration(c.role) ? c.role : 'ADMINISTRATEUR',
       });
     }
     if (vue === 'suspension') this.suspension.reset();
@@ -140,7 +137,6 @@ export class FicheUtilisateur {
     if (valeur.prenom.trim() !== c.prenom) changements.prenom = valeur.prenom.trim();
     if (valeur.nom.trim() !== c.nom) changements.nom = valeur.nom.trim();
     if (valeur.langue !== c.langue) changements.langue = valeur.langue;
-    if (this.droits().changerRole && valeur.role !== c.role) changements.role = valeur.role;
     if (Object.keys(changements).length === 0) {
       this.vue.set('consultation');
       return;

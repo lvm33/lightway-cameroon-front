@@ -177,16 +177,6 @@
               <option value="en">English</option>
             </select>
           </div>
-          @if (droits().changerRole) {
-            <div class="lw-field">
-              <label class="lw-field__label" for="fiche-role">Rôle</label>
-              <select id="fiche-role" class="lw-input lw-select" formControlName="role">
-                <option value="ADMINISTRATEUR">Administrateur</option>
-                <option value="SUPER_ADMINISTRATEUR">Super-administrateur</option>
-              </select>
-              <p class="lw-field__aide">Un changement de rôle ferme les sessions ouvertes.</p>
-            </div>
-          }
           <div class="pied">
             <button
               type="button"

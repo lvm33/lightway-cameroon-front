@@ -99,21 +99,16 @@ const NOM = [Validators.required, Validators.minLength(2), Validators.maxLength(
           }
         </div>
 
-        <fieldset class="roles">
-          <legend class="lw-field__label">Rôle</legend>
-          @for (choix of roles; track choix.valeur) {
-            <label
-              class="role"
-              [class.role--choisi]="formulaire.controls.role.value === choix.valeur"
-            >
-              <input type="radio" formControlName="role" [value]="choix.valeur" />
-              <span>
-                <strong>{{ choix.libelle }}</strong>
-                <small>{{ choix.description }}</small>
-              </span>
-            </label>
-          }
-        </fieldset>
+        <div class="role">
+          <span class="lw-field__label">Rôle</span>
+          <p class="role__valeur">
+            <strong>Administrateur</strong>
+            <small>
+              Modère les contenus et gère les comptes des conducteurs. La plateforme n’a qu’un
+              super-administrateur&nbsp;: vous.
+            </small>
+          </p>
+        </div>
 
         <div class="lw-field">
           <label class="lw-field__label" for="creation-langue">Langue des e-mails</label>
@@ -181,39 +176,18 @@ const NOM = [Validators.required, Validators.minLength(2), Validators.maxLength(
       grid-template-columns: 1fr 1fr;
       gap: var(--space-16);
     }
-    .roles {
+    .role {
       display: grid;
       gap: var(--space-8);
+    }
+    .role__valeur {
+      display: grid;
       margin: 0;
-      padding: 0;
-      border: 0;
-    }
-    .roles legend {
-      margin-bottom: var(--space-8);
-    }
-    .role {
-      display: flex;
-      align-items: flex-start;
-      gap: var(--space-12);
       padding: var(--space-12) var(--space-16);
       border: 2px solid var(--color-border-light);
       border-radius: var(--radius-image);
-      cursor: pointer;
-      transition: border-color var(--duration-fast) var(--easing);
     }
-    .role--choisi {
-      border-color: var(--color-black);
-    }
-    .role input {
-      width: 20px;
-      height: 20px;
-      margin: 2px 0 0;
-      accent-color: var(--color-black);
-    }
-    .role span {
-      display: grid;
-    }
-    .role small {
+    .role__valeur small {
       color: var(--color-text-light-secondary);
       font: var(--font-body-s);
     }
@@ -246,28 +220,12 @@ export class CreationAdministrateurDialog {
 
   protected readonly envoi = signal(false);
   protected readonly erreur = signal<string | null>(null);
-  protected readonly roles: readonly {
-    valeur: RoleAdministration;
-    libelle: string;
-    description: string;
-  }[] = [
-    {
-      valeur: 'ADMINISTRATEUR',
-      libelle: 'Administrateur',
-      description: 'Modère les contenus et gère les comptes des conducteurs.',
-    },
-    {
-      valeur: 'SUPER_ADMINISTRATEUR',
-      libelle: 'Super-administrateur',
-      description: 'Gère en plus les comptes d’administration et les rôles.',
-    },
-  ];
-
   protected readonly formulaire = this.fb.group({
     prenom: ['', NOM],
     nom: ['', NOM],
     email: ['', [Validators.required, Validators.email, Validators.maxLength(254)]],
-    role: ['ADMINISTRATEUR' as RoleAdministration, Validators.required],
+    // Un seul super-administrateur : tout compte créé ici est administrateur.
+    role: ['ADMINISTRATEUR' as RoleAdministration],
     langue: ['fr' as Langue, Validators.required],
   });
 
