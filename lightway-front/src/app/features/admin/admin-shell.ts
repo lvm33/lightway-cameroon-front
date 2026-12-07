@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  type Signal,
+  signal,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   type ActivatedRouteSnapshot,
@@ -31,6 +39,19 @@ export const NAVIGATION: readonly EntreeNavigation[] = [
   { chemin: 'journal', libelle: 'Journal', icone: 'journal' },
 ];
 
+/** Préférence mémorisée : barre latérale réduite aux icônes sur grand écran. */
+const CLE_BARRE_REDUITE = 'lw-barre-reduite';
+
+/** Vrai tant que la requête média correspond ; suit les changements de taille d'écran. */
+function requeteMedia(requete: string, destroyRef: DestroyRef): Signal<boolean> {
+  const liste = globalThis.matchMedia?.(requete);
+  const correspond = signal(liste?.matches ?? false);
+  const suivre = (event: MediaQueryListEvent) => correspond.set(event.matches);
+  liste?.addEventListener('change', suivre);
+  destroyRef.onDestroy(() => liste?.removeEventListener('change', suivre));
+  return correspond.asReadonly();
+}
+
 function feuille(snapshot: ActivatedRouteSnapshot): ActivatedRouteSnapshot {
   let courant = snapshot;
   while (courant.firstChild) courant = courant.firstChild;
@@ -38,21 +59,32 @@ function feuille(snapshot: ActivatedRouteSnapshot): ActivatedRouteSnapshot {
 }
 
 /**
- * Cadre de l'espace d'administration (guide § 9, web) : barre latérale de 260 px, réduite aux
- * icônes sur tablette et repliée derrière un bouton menu sur mobile ; fil d'Ariane, titre et
- * cloche en tête de page.
+ * Cadre de l'espace d'administration (guide § 9, web) : barre latérale de 260 px, rétractable
+ * aux icônes sur grand écran (choix mémorisé), toujours réduite sur tablette et repliée derrière
+ * un bouton menu sur mobile ; fil d'Ariane, titre et cloche en tête de page.
  */
 @Component({
   selector: 'lw-admin-shell',
   imports: [RouterOutlet, RouterLink, RouterLinkActive, Logo, Icone],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class.menu-ouvert]': 'menuOuvert()' },
+  host: { '[class.menu-ouvert]': 'menuOuvert()', '[class.compacte]': 'compacte()' },
   template: `
     <a class="evitement" href="#contenu">Aller au contenu</a>
 
-    <nav class="barre-laterale" aria-label="Administration">
+    <nav id="barre-laterale" class="barre-laterale" aria-label="Administration">
+      <button
+        type="button"
+        class="replier"
+        aria-controls="barre-laterale"
+        [attr.aria-expanded]="!reduite()"
+        [attr.aria-label]="reduite() ? 'Déployer le menu' : 'Réduire le menu'"
+        [attr.title]="reduite() ? 'Déployer le menu' : 'Réduire le menu'"
+        (click)="basculerBarre()"
+      >
+        <lw-icone [nom]="reduite() ? 'suivant' : 'precedent'" [taille]="20" />
+      </button>
       <div class="marque">
-        <lw-logo />
+        <lw-logo [variante]="compacte() ? 'symbole' : 'complet'" />
         <button
           type="button"
           class="fermer-menu"
@@ -142,6 +174,10 @@ function feuille(snapshot: ActivatedRouteSnapshot): ActivatedRouteSnapshot {
       display: grid;
       grid-template-columns: var(--largeur-barre) 1fr;
       min-height: 100dvh;
+      transition: grid-template-columns var(--duration-base) var(--easing);
+    }
+    :host(.compacte) {
+      --largeur-barre: 88px;
     }
     .evitement {
       position: absolute;
@@ -161,6 +197,7 @@ function feuille(snapshot: ActivatedRouteSnapshot): ActivatedRouteSnapshot {
     /* ---------- Barre latérale ---------- */
     .barre-laterale {
       position: sticky;
+      z-index: 5;
       top: 0;
       display: flex;
       flex-flow: column;
@@ -178,6 +215,25 @@ function feuille(snapshot: ActivatedRouteSnapshot): ActivatedRouteSnapshot {
     }
     .fermer-menu {
       display: none;
+    }
+    /* Bouton rond à cheval sur le bord de la barre, à hauteur du logo (grand écran). */
+    .replier {
+      position: absolute;
+      top: 28px;
+      right: -20px;
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--color-border-dark);
+      border-radius: 50%;
+      background: var(--color-surface-dark);
+      color: var(--color-white);
+      cursor: pointer;
+      transition: background-color var(--duration-fast) var(--easing);
+    }
+    .replier:hover {
+      background: var(--color-surface-dark-high);
     }
     .rubrique {
       padding: var(--space-8) var(--space-12);
@@ -332,42 +388,41 @@ function feuille(snapshot: ActivatedRouteSnapshot): ActivatedRouteSnapshot {
       outline: none;
     }
 
-    /* ---------- Tablette : barre réduite aux icônes ---------- */
-    @media (min-width: 600px) and (max-width: 1023px) {
-      :host {
-        --largeur-barre: 88px;
-      }
-      .barre-laterale {
-        align-items: center;
-        padding-inline: var(--space-12);
-      }
-      .marque {
-        padding-inline: 0;
-      }
-      .marque lw-logo {
-        width: 36px;
-        overflow: hidden;
-      }
-      .rubrique,
-      .lien__libelle,
-      .compte__identite {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
-      }
-      .lien {
-        justify-content: center;
-        width: 56px;
-        padding: 0;
-      }
-      .compte {
-        flex-flow: column;
-        padding: var(--space-8);
-        border: 0;
-        background: transparent;
+    /* ---------- Barre réduite aux icônes : au choix sur grand écran, toujours sur tablette ---------- */
+    :host(.compacte) .barre-laterale {
+      align-items: center;
+      padding-inline: var(--space-12);
+    }
+    :host(.compacte) .marque {
+      padding-inline: 0;
+    }
+    :host(.compacte) .marque lw-logo {
+      --hauteur-logo: 34px;
+    }
+    :host(.compacte) .rubrique,
+    :host(.compacte) .lien__libelle,
+    :host(.compacte) .compte__identite {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    :host(.compacte) .lien {
+      justify-content: center;
+      width: 56px;
+      padding: 0;
+    }
+    :host(.compacte) .compte {
+      flex-flow: column;
+      padding: var(--space-8);
+      border: 0;
+      background: transparent;
+    }
+    @media (max-width: 1023px) {
+      .replier {
+        display: none;
       }
     }
 
@@ -425,8 +480,23 @@ export class AdminShell {
   private readonly router = inject(Router);
   private readonly toasts = inject(ToastService);
 
+  private readonly destroyRef = inject(DestroyRef);
+
   protected readonly navigation = NAVIGATION;
   protected readonly menuOuvert = signal(false);
+  /** Choix de l'utilisateur sur grand écran, mémorisé d'une visite à l'autre. */
+  protected readonly reduite = signal(
+    globalThis.localStorage?.getItem(CLE_BARRE_REDUITE) === 'oui',
+  );
+  private readonly tablette = requeteMedia(
+    '(min-width: 600px) and (max-width: 1023px)',
+    this.destroyRef,
+  );
+  private readonly mobile = requeteMedia('(max-width: 599px)', this.destroyRef);
+  /** Barre aux icônes : sur tablette, ou sur grand écran si l'utilisateur l'a réduite. */
+  protected readonly compacte = computed(
+    () => !this.mobile() && (this.tablette() || this.reduite()),
+  );
   protected readonly sortie = signal(false);
 
   private readonly utilisateur = this.auth.utilisateur;
@@ -450,6 +520,11 @@ export class AdminShell {
     ),
     { initialValue: '' },
   );
+
+  protected basculerBarre(): void {
+    this.reduite.update((reduite) => !reduite);
+    globalThis.localStorage?.setItem(CLE_BARRE_REDUITE, this.reduite() ? 'oui' : 'non');
+  }
 
   protected notifications(): void {
     this.toasts.afficher('Aucune nouvelle notification.', 'info');
