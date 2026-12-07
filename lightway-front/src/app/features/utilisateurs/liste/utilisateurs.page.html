@@ -1,0 +1,200 @@
+<div class="outils">
+  <label class="recherche">
+    <span class="lw-visually-hidden">Rechercher un compte</span>
+    <lw-icone nom="recherche" />
+    <input
+      type="search"
+      placeholder="Nom, e-mail ou téléphone"
+      maxlength="100"
+      [value]="vm.saisie()"
+      (input)="vm.rechercher($any($event.target).value)"
+    />
+  </label>
+  <div class="outils__actions">
+    <lw-liste-choix
+      etiquette="Filtrer par rôle"
+      [options]="vm.filtresRole()"
+      [valeur]="vm.role()"
+      [actif]="!!vm.role()"
+      (choix)="vm.filtrerRole($event)"
+    />
+    @if (vm.superAdministrateur()) {
+      <button type="button" class="lw-button lw-button--primary" (click)="vm.ouvrirCreation()">
+        <lw-icone nom="plus" [taille]="20" />
+        Nouvel administrateur
+      </button>
+    }
+  </div>
+</div>
+
+<section
+  class="carte"
+  aria-labelledby="titre-liste"
+  [attr.aria-busy]="vm.etat().type === 'chargement'"
+>
+  <header class="carte__entete">
+    <div class="carte__titre">
+      <h2 id="titre-liste">Liste des comptes</h2>
+      @if (vm.total() !== null) {
+        <span class="compteur">{{ vm.total() }} compte{{ vm.total() === 1 ? '' : 's' }}</span>
+      }
+    </div>
+    <div class="segments" role="group" aria-label="Filtrer par statut">
+      @for (filtre of vm.filtresStatut; track filtre.libelle) {
+        <button
+          type="button"
+          class="segment"
+          [attr.aria-pressed]="vm.statut() === filtre.valeur"
+          (click)="vm.filtrerStatut(filtre.valeur)"
+        >
+          {{ filtre.libelle }}
+        </button>
+      }
+    </div>
+  </header>
+
+  @switch (vm.etat().type) {
+    @case ('chargement') {
+      <div class="squelettes" aria-label="Chargement des comptes">
+        @for (i of vm.squelettes; track i) {
+          <div class="squelette">
+            <span class="squelette__rond"></span>
+            <span class="squelette__barre squelette__barre--longue"></span>
+            <span class="squelette__barre"></span>
+            <span class="squelette__barre"></span>
+          </div>
+        }
+      </div>
+    }
+
+    @case ('erreur') {
+      <div class="etat" role="alert">
+        <span class="etat__icone etat__icone--erreur"><lw-icone nom="erreur" /></span>
+        <p>{{ vm.erreurListe() }}</p>
+        <button type="button" class="lw-button lw-button--secondary-dark" (click)="vm.reessayer()">
+          <lw-icone nom="reactiver" [taille]="20" />Réessayer
+        </button>
+      </div>
+    }
+
+    @case ('pret') {
+      @if (vm.elements(); as liste) {
+        @if (liste.length === 0) {
+          <div class="etat">
+            <span class="etat__icone"><lw-icone nom="utilisateurs" /></span>
+            @if (vm.filtresActifs()) {
+              <p>Aucun compte ne correspond à ces critères.</p>
+              <button
+                type="button"
+                class="lw-button lw-button--secondary-dark"
+                (click)="vm.effacerFiltres()"
+              >
+                Effacer les filtres
+              </button>
+            } @else {
+              <p>Aucun compte pour le moment.</p>
+              @if (vm.superAdministrateur()) {
+                <button
+                  type="button"
+                  class="lw-button lw-button--secondary-dark"
+                  (click)="vm.ouvrirCreation()"
+                >
+                  <lw-icone nom="plus" [taille]="20" />Créer un administrateur
+                </button>
+              }
+            }
+          </div>
+        } @else {
+          <table class="tableau">
+            <thead>
+              <tr>
+                <th scope="col" class="numero">N°</th>
+                <th scope="col">Compte</th>
+                <th scope="col">Rôle</th>
+                <th scope="col">Statut</th>
+                <th scope="col" class="secondaire">Dernière connexion</th>
+                <th scope="col" class="secondaire">Créé le</th>
+                <th scope="col"><span class="lw-visually-hidden">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (u of liste; track u.id; let i = $index) {
+                <tr (click)="vm.ouvrir(u)">
+                  <td class="numero">{{ vm.numero(i) }}</td>
+                  <td>
+                    <span class="compte">
+                      <span class="avatar" aria-hidden="true">
+                        {{ vm.initiales(u) }}
+                      </span>
+                      <span class="compte__texte">
+                        <strong>
+                          {{ vm.nom(u) }}
+                          @if (u.id === vm.acteur()?.id) {
+                            <span class="vous">(vous)</span>
+                          }
+                        </strong>
+                        <small>{{ u.email ?? u.telephone }}</small>
+                      </span>
+                    </span>
+                  </td>
+                  <td>{{ vm.libellesRole[u.role] }}</td>
+                  <td><lw-statut-compte [statut]="u.statut" /></td>
+                  <td class="secondaire">{{ u.derniereConnexion | lwDate: true : 'Jamais' }}</td>
+                  <td class="secondaire">{{ u.creeLe | lwDate }}</td>
+                  <td class="cellule-action">
+                    <button
+                      type="button"
+                      class="rond"
+                      [attr.aria-label]="'Ouvrir la fiche de ' + vm.nom(u)"
+                      (click)="$event.stopPropagation(); vm.ouvrir(u)"
+                    >
+                      <lw-icone nom="suivant" [taille]="20" />
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+
+          <footer class="pagination">
+            <span>{{ vm.resume() }}</span>
+            <div class="pagination__boutons">
+              <button
+                type="button"
+                class="rond rond--gris"
+                aria-label="Page précédente"
+                [disabled]="vm.page() === 1"
+                (click)="vm.changerPage(-1)"
+              >
+                <lw-icone nom="precedent" [taille]="20" />
+              </button>
+              <button
+                type="button"
+                class="rond rond--gris"
+                aria-label="Page suivante"
+                [disabled]="vm.dernierePage()"
+                (click)="vm.changerPage(1)"
+              >
+                <lw-icone nom="suivant" [taille]="20" />
+              </button>
+            </div>
+          </footer>
+        }
+      }
+    }
+  }
+</section>
+
+@if (vm.selection(); as u) {
+  <lw-fiche-utilisateur
+    [utilisateur]="u"
+    [acteur]="vm.acteur()"
+    (ferme)="vm.fermerFiche()"
+    (misAJour)="vm.apresMiseAJour($event)"
+    (supprime)="vm.apresSuppression()"
+  />
+}
+
+@if (vm.creationOuverte()) {
+  <lw-creation-administrateur (ferme)="vm.fermerCreation()" (cree)="vm.apresCreation($event)" />
+}

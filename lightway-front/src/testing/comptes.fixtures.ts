@@ -1,4 +1,4 @@
-import type { PageUtilisateurs, UtilisateurAdmin } from '../app/core/comptes/comptes.models';
+import type { PageUtilisateurs, UtilisateurAdmin } from '../app/features/utilisateurs/model/comptes.models';
 
 export function compte(modif: Partial<UtilisateurAdmin> = {}): UtilisateurAdmin {
   return {

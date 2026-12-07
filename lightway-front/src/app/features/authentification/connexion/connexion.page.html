@@ -1,0 +1,168 @@
+<main class="page">
+  <!-- Fond décoratif : la route assombrie, ses lignes orange convergent vers le formulaire. -->
+  <img class="fond" src="images/connexion-route.jpg" alt="" aria-hidden="true" />
+  <div class="voile" aria-hidden="true"></div>
+
+  <section class="panneau" aria-labelledby="titre-connexion">
+    <lw-logo class="logo" />
+
+    @if (vm.etape() === 'identifiants') {
+      <h1 id="titre-connexion" class="titre">Connexion à l’espace administrateur Lightway</h1>
+      <p class="sous-titre">
+        Accès réservé aux administrateurs. Un code de vérification vous sera envoyé par e-mail.
+      </p>
+    } @else {
+      <h1 id="titre-connexion" class="titre">Vérification en deux étapes</h1>
+      <p class="sous-titre">
+        Saisissez le code à 6 chiffres envoyé à <strong>{{ vm.emailMasque() }}</strong>. Il est
+        valable 10 minutes.
+      </p>
+    }
+
+    <hr class="separateur" />
+
+    @if (vm.information(); as info) {
+      <div class="lw-alert lw-alert--info" role="status">
+        <lw-icone class="lw-alert__icon" nom="info" [taille]="20" />
+        <span>{{ info }}</span>
+      </div>
+    }
+    @if (vm.erreur(); as message) {
+      <div class="lw-alert lw-alert--error" role="alert">
+        <lw-icone class="lw-alert__icon" nom="erreur" [taille]="20" />
+        <span>{{ message }}</span>
+      </div>
+    }
+
+    @if (vm.etape() === 'identifiants') {
+      <form
+        class="formulaire"
+        [formGroup]="vm.identifiants"
+        (ngSubmit)="vm.soumettreIdentifiants()"
+        novalidate
+      >
+        <div class="lw-field">
+          <label class="lw-visually-hidden" for="email">Adresse e-mail</label>
+          <div class="lw-field__control">
+            <lw-icone class="icone-champ" nom="enveloppe" [taille]="20" />
+            <input
+              id="email"
+              class="lw-input champ"
+              type="email"
+              formControlName="email"
+              autocomplete="username"
+              placeholder="Adresse e-mail"
+              [attr.aria-invalid]="vm.champInvalide('email')"
+              [attr.aria-describedby]="vm.champInvalide('email') ? 'email-erreur' : null"
+            />
+          </div>
+          @if (vm.champInvalide('email')) {
+            <p id="email-erreur" class="lw-field__error">
+              {{
+                vm.identifiants.controls.email.hasError('required')
+                  ? 'Saisissez votre adresse e-mail.'
+                  : 'Adresse e-mail invalide.'
+              }}
+            </p>
+          }
+        </div>
+
+        <div class="lw-field">
+          <label class="lw-visually-hidden" for="mot-de-passe">Mot de passe</label>
+          <div class="lw-field__control">
+            <lw-icone class="icone-champ" nom="cadenas" [taille]="20" />
+            <input
+              id="mot-de-passe"
+              class="lw-input lw-input--with-action champ"
+              [type]="vm.motDePasseVisible() ? 'text' : 'password'"
+              formControlName="motDePasse"
+              autocomplete="current-password"
+              placeholder="Mot de passe"
+              [attr.aria-invalid]="vm.champInvalide('motDePasse')"
+              [attr.aria-describedby]="vm.champInvalide('motDePasse') ? 'mdp-erreur' : null"
+            />
+            <button
+              type="button"
+              class="lw-field__action"
+              (click)="vm.basculerMotDePasse()"
+              [attr.aria-pressed]="vm.motDePasseVisible()"
+              [attr.aria-label]="
+                vm.motDePasseVisible() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'
+              "
+            >
+              <lw-icone [nom]="vm.motDePasseVisible() ? 'oeil-barre' : 'oeil'" [taille]="20" />
+            </button>
+          </div>
+          @if (vm.champInvalide('motDePasse')) {
+            <p id="mdp-erreur" class="lw-field__error">Saisissez votre mot de passe.</p>
+          }
+        </div>
+
+        <button
+          type="submit"
+          class="lw-button lw-button--primary lw-button--block"
+          [disabled]="vm.identifiants.invalid || vm.chargement()"
+          [attr.aria-busy]="vm.chargement()"
+        >
+          @if (vm.chargement()) {
+            <span class="lw-spinner" aria-hidden="true"></span>
+            Connexion…
+          } @else {
+            Se connecter
+          }
+        </button>
+      </form>
+    } @else {
+      <form
+        class="formulaire"
+        [formGroup]="vm.verification"
+        (ngSubmit)="vm.soumettreCode()"
+        novalidate
+      >
+        <div class="lw-field">
+          <label class="lw-visually-hidden" for="code">Code de vérification</label>
+          <input
+            id="code"
+            class="lw-input champ code"
+            type="text"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            maxlength="6"
+            formControlName="code"
+            placeholder="••••••"
+            [attr.aria-invalid]="vm.codeInvalide()"
+            [attr.aria-describedby]="vm.codeInvalide() ? 'code-erreur' : null"
+          />
+          @if (vm.codeInvalide()) {
+            <p id="code-erreur" class="lw-field__error">Le code comporte 6 chiffres.</p>
+          }
+        </div>
+
+        <button
+          type="submit"
+          class="lw-button lw-button--primary lw-button--block"
+          [disabled]="vm.verification.invalid || vm.chargement()"
+          [attr.aria-busy]="vm.chargement()"
+        >
+          @if (vm.chargement()) {
+            <span class="lw-spinner" aria-hidden="true"></span>
+            Vérification…
+          } @else {
+            Valider le code
+          }
+        </button>
+      </form>
+
+      <div class="actions-secondaires">
+        <button type="button" class="lien" (click)="vm.renvoyerCode()" [disabled]="vm.chargement()">
+          Renvoyer le code
+        </button>
+        <button type="button" class="lien" (click)="vm.changerDeCompte()">Changer de compte</button>
+      </div>
+    }
+  </section>
+
+  <footer class="pied">
+    © {{ vm.annee }} Lightway Cameroon · Accès réservé, connexions journalisées.
+  </footer>
+</main>

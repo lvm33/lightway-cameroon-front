@@ -1,0 +1,291 @@
+<dialog
+  #dialogue
+  class="lw-dialog lw-dialog--tiroir"
+  aria-labelledby="titre-fiche"
+  (close)="ferme.emit()"
+>
+  <div class="tiroir">
+    <header class="entete">
+      <span class="avatar" aria-hidden="true">{{ vm.initiales() }}</span>
+      <div class="identite">
+        <h2 id="titre-fiche">
+          {{ vm.nom() }}
+          @if (vm.soi()) {
+            <span class="vous">(vous)</span>
+          }
+        </h2>
+        <p class="badges">
+          <span class="role">{{ vm.libellesRole[vm.compte().role] }}</span>
+          <lw-statut-compte [statut]="vm.compte().statut" />
+        </p>
+      </div>
+      <button type="button" class="fermer" aria-label="Fermer la fiche" (click)="fermer()">
+        <lw-icone nom="fermer" />
+      </button>
+    </header>
+
+    @if (vm.erreur(); as message) {
+      <div class="lw-alert lw-alert--error" role="alert">
+        <lw-icone class="lw-alert__icon" nom="erreur" [taille]="20" />
+        <span>{{ message }}</span>
+      </div>
+    }
+
+    @switch (vm.vue()) {
+      @case ('consultation') {
+        <dl class="details">
+          <div>
+            <dt>Adresse e-mail</dt>
+            <dd>
+              {{ vm.compte().email ?? '—' }}
+              @if (vm.compte().email && vm.compte().emailVerifie) {
+                <span class="verifie"><lw-icone nom="coche" [taille]="16" />Vérifiée</span>
+              }
+            </dd>
+          </div>
+          <div>
+            <dt>Téléphone</dt>
+            <dd>
+              {{ vm.compte().telephone ?? '—' }}
+              @if (vm.compte().telephone && vm.compte().telephoneVerifie) {
+                <span class="verifie"><lw-icone nom="coche" [taille]="16" />Vérifié</span>
+              }
+            </dd>
+          </div>
+          <div>
+            <dt>Langue</dt>
+            <dd>{{ vm.libellesLangue[vm.compte().langue] }}</dd>
+          </div>
+          <div>
+            <dt>Dernière connexion</dt>
+            <dd>{{ vm.compte().derniereConnexion | lwDate: true : 'Jamais' }}</dd>
+          </div>
+          <div>
+            <dt>Compte créé le</dt>
+            <dd>{{ vm.compte().creeLe | lwDate: true }}</dd>
+          </div>
+        </dl>
+
+        @if (vm.compte().statut === 'EN_ATTENTE') {
+          <div class="lw-alert lw-alert--info" role="note">
+            <lw-icone class="lw-alert__icon" nom="info" [taille]="20" />
+            <span>
+              Ce compte attend son activation : la personne doit ouvrir le lien reçu par e-mail
+              (valable 72 h) pour choisir son mot de passe.
+            </span>
+          </div>
+        }
+
+        @if (vm.aucuneAction()) {
+          @if (vm.raisonLectureSeule(); as raison) {
+            <p class="lecture-seule"><lw-icone nom="bouclier" [taille]="20" />{{ raison }}</p>
+          }
+        } @else {
+          <section class="actions" aria-label="Actions sur le compte">
+            @if (vm.droits().modifier) {
+              <button
+                type="button"
+                class="lw-button lw-button--secondary"
+                (click)="vm.afficher('modification')"
+              >
+                <lw-icone nom="crayon" [taille]="20" />Modifier
+              </button>
+            }
+            @if (vm.droits().renvoyerInvitation) {
+              <button
+                type="button"
+                class="lw-button lw-button--secondary"
+                [disabled]="vm.envoi()"
+                (click)="vm.renvoyerInvitation()"
+              >
+                <lw-icone nom="enveloppe" [taille]="20" />Renvoyer le lien d’activation
+              </button>
+            }
+            @if (vm.droits().reactiver) {
+              <button
+                type="button"
+                class="lw-button lw-button--secondary"
+                [disabled]="vm.envoi()"
+                (click)="vm.reactiver()"
+              >
+                <lw-icone nom="reactiver" [taille]="20" />Réactiver le compte
+              </button>
+            }
+            @if (vm.droits().suspendre) {
+              <button
+                type="button"
+                class="lw-button lw-button--destructive"
+                (click)="vm.afficher('suspension')"
+              >
+                <lw-icone nom="pause" [taille]="20" />Suspendre
+              </button>
+            }
+            @if (vm.droits().supprimer) {
+              <button
+                type="button"
+                class="lw-button lw-button--destructive"
+                (click)="vm.afficher('suppression')"
+              >
+                <lw-icone nom="poubelle" [taille]="20" />Supprimer
+              </button>
+            }
+          </section>
+          @if (vm.soi()) {
+            <p class="lecture-seule">
+              <lw-icone nom="bouclier" [taille]="20" />Vous ne pouvez ni suspendre, ni supprimer, ni
+              changer le rôle de votre propre compte.
+            </p>
+          }
+        }
+      }
+
+      @case ('modification') {
+        <form
+          class="formulaire"
+          [formGroup]="vm.modification"
+          (ngSubmit)="vm.enregistrer()"
+          novalidate
+        >
+          <h3>Modifier le compte</h3>
+          <div class="lw-field">
+            <label class="lw-field__label" for="fiche-prenom">Prénom</label>
+            <input
+              id="fiche-prenom"
+              class="lw-input"
+              formControlName="prenom"
+              autocomplete="off"
+              [attr.aria-invalid]="vm.champInvalide('prenom')"
+              [attr.aria-describedby]="vm.champInvalide('prenom') ? 'fiche-prenom-erreur' : null"
+            />
+            @if (vm.champInvalide('prenom')) {
+              <p id="fiche-prenom-erreur" class="lw-field__error">De 2 à 60 caractères.</p>
+            }
+          </div>
+          <div class="lw-field">
+            <label class="lw-field__label" for="fiche-nom">Nom</label>
+            <input
+              id="fiche-nom"
+              class="lw-input"
+              formControlName="nom"
+              autocomplete="off"
+              [attr.aria-invalid]="vm.champInvalide('nom')"
+              [attr.aria-describedby]="vm.champInvalide('nom') ? 'fiche-nom-erreur' : null"
+            />
+            @if (vm.champInvalide('nom')) {
+              <p id="fiche-nom-erreur" class="lw-field__error">De 2 à 60 caractères.</p>
+            }
+          </div>
+          <div class="lw-field">
+            <label class="lw-field__label" for="fiche-langue">Langue</label>
+            <select id="fiche-langue" class="lw-input lw-select" formControlName="langue">
+              <option value="fr">Français</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+          <div class="pied">
+            <button
+              type="button"
+              class="lw-button lw-button--quiet"
+              (click)="vm.afficher('consultation')"
+            >
+              Annuler
+            </button>
+            <button
+              type="submit"
+              class="lw-button lw-button--primary"
+              [disabled]="vm.modification.invalid || vm.modification.pristine || vm.envoi()"
+              [attr.aria-busy]="vm.envoi()"
+            >
+              @if (vm.envoi()) {
+                <span class="lw-spinner" aria-hidden="true"></span>
+              }
+              Enregistrer
+            </button>
+          </div>
+        </form>
+      }
+
+      @case ('suspension') {
+        <form class="formulaire" [formGroup]="vm.suspension" (ngSubmit)="vm.suspendre()" novalidate>
+          <h3>Suspendre le compte de {{ vm.nom() }} ?</h3>
+          <p class="explication">
+            La personne ne pourra plus se connecter et ses sessions ouvertes seront fermées. Vous
+            pourrez réactiver le compte à tout moment.
+          </p>
+          <div class="lw-field">
+            <label class="lw-field__label" for="fiche-motif">Motif de la suspension</label>
+            <textarea
+              id="fiche-motif"
+              class="lw-input lw-textarea"
+              formControlName="motif"
+              maxlength="500"
+              placeholder="Ex. : signalements abusifs répétés"
+              [attr.aria-invalid]="vm.motifInvalide()"
+              aria-describedby="fiche-motif-aide"
+            ></textarea>
+            @if (vm.motifInvalide()) {
+              <p class="lw-field__error">Indiquez un motif de 3 à 500 caractères.</p>
+            }
+            <p id="fiche-motif-aide" class="lw-field__aide">
+              Consigné dans le journal de sécurité.
+            </p>
+          </div>
+          <div class="pied">
+            <button
+              type="button"
+              class="lw-button lw-button--quiet"
+              (click)="vm.afficher('consultation')"
+            >
+              Annuler
+            </button>
+            <button
+              type="submit"
+              class="lw-button lw-button--destructive-plein"
+              [disabled]="vm.suspension.invalid || vm.envoi()"
+              [attr.aria-busy]="vm.envoi()"
+            >
+              @if (vm.envoi()) {
+                <span class="lw-spinner" aria-hidden="true"></span>
+              }
+              Suspendre le compte
+            </button>
+          </div>
+        </form>
+      }
+
+      @case ('suppression') {
+        <div class="formulaire" role="group" aria-labelledby="titre-suppression">
+          <h3 id="titre-suppression">Supprimer le compte de {{ vm.nom() }} ?</h3>
+          <div class="lw-alert lw-alert--error">
+            <lw-icone class="lw-alert__icon" nom="signalements" [taille]="20" />
+            <span>
+              Cette action est définitive : la personne ne pourra plus se connecter et ses sessions
+              seront fermées. L’adresse reste réservée et l’historique est conservé.
+            </span>
+          </div>
+          <div class="pied">
+            <button
+              type="button"
+              class="lw-button lw-button--quiet"
+              (click)="vm.afficher('consultation')"
+            >
+              Annuler
+            </button>
+            <button
+              type="button"
+              class="lw-button lw-button--destructive-plein"
+              [disabled]="vm.envoi()"
+              [attr.aria-busy]="vm.envoi()"
+              (click)="vm.supprimer()"
+            >
+              @if (vm.envoi()) {
+                <span class="lw-spinner" aria-hidden="true"></span>
+              }
+              Supprimer définitivement
+            </button>
+          </div>
+        </div>
+      }
+    }
+  </div>
+</dialog>

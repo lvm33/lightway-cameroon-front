@@ -1,6 +1,13 @@
 /** Types du contrat identite-service (docs/api/openapi.yaml). */
 export type Role = 'CONDUCTEUR' | 'ADMINISTRATEUR' | 'SUPER_ADMINISTRATEUR';
 
+/** Libellés des rôles, partagés par la coquille et les fonctionnalités. */
+export const LIBELLES_ROLE: Record<Role, string> = {
+  CONDUCTEUR: 'Conducteur',
+  ADMINISTRATEUR: 'Administrateur',
+  SUPER_ADMINISTRATEUR: 'Super-administrateur',
+};
+
 export const ROLES_ADMINISTRATION: readonly Role[] = ['ADMINISTRATEUR', 'SUPER_ADMINISTRATEUR'];
 
 export interface UtilisateurResume {
