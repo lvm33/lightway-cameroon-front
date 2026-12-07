@@ -1,0 +1,59 @@
+# Administration web Lightway : fichiers statiques Angular et relais /api/ vers la passerelle.
+# ${API_GATEWAY_URL} et ${DNS_RESOLVER} sont substitués au démarrage (image nginx officielle).
+
+server {
+    listen 8080;
+    server_name _;
+    root /usr/share/nginx/html;
+    server_tokens off;
+
+    # Résolution à chaque requête : la passerelle peut redémarrer et changer d'adresse.
+    resolver ${DNS_RESOLVER} valid=10s ipv6=off;
+
+    # En-têtes de sécurité, communs à toutes les réponses.
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "no-referrer" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+    # Angular injecte les styles des composants en balises <style> : 'unsafe-inline' pour les
+    # styles uniquement ; aucun script en ligne n'est autorisé.
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
+
+    location = /healthz {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok";
+    }
+
+    # API : relayée telle quelle à la passerelle.
+    location /api/ {
+        set $passerelle ${API_GATEWAY_URL};
+        proxy_pass $passerelle;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Request-Id $request_id;
+        proxy_read_timeout 35s;
+        client_max_body_size 10m;
+    }
+
+    # Fichiers à empreinte (main-XXXX.js, styles-XXXX.css) : cache long.
+    location ~* "-[A-Z0-9]{8}\.(js|css)$" {
+        expires 1y;
+        add_header Cache-Control "public, immutable" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        try_files $uri =404;
+    }
+
+    # Application monopage : toute route inconnue sert index.html, jamais mis en cache.
+    location / {
+        add_header Cache-Control "no-cache" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header X-Frame-Options "DENY" always;
+        add_header Referrer-Policy "no-referrer" always;
+        add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
+        try_files $uri $uri/ /index.html;
+    }
+}
