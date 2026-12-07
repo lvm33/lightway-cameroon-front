@@ -27,12 +27,7 @@ const NOM = [Validators.required, Validators.minLength(2), Validators.maxLength(
   imports: [ReactiveFormsModule, Icone],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <dialog
-      #dialogue
-      class="lw-dialog lw-sheet-light"
-      aria-labelledby="titre-creation"
-      (close)="ferme.emit()"
-    >
+    <dialog #dialogue class="lw-dialog" aria-labelledby="titre-creation" (close)="ferme.emit()">
       <form class="corps" [formGroup]="formulaire" (ngSubmit)="creer()" novalidate>
         <header class="entete">
           <div>
@@ -156,7 +151,7 @@ const NOM = [Validators.required, Validators.minLength(2), Validators.maxLength(
     }
     .sous-titre {
       margin-top: var(--space-4);
-      color: var(--color-text-light-secondary);
+      color: var(--color-text-dark-secondary);
       font: var(--font-body-s);
     }
     .fermer {
@@ -167,9 +162,12 @@ const NOM = [Validators.required, Validators.minLength(2), Validators.maxLength(
       height: 44px;
       border: 0;
       border-radius: 50%;
-      background: var(--color-background-light);
-      color: var(--color-text-light);
+      background: var(--color-surface-dark-high);
+      color: var(--color-white);
       cursor: pointer;
+    }
+    .fermer:hover {
+      background: var(--color-border-dark);
     }
     .ligne {
       display: grid;
@@ -184,11 +182,12 @@ const NOM = [Validators.required, Validators.minLength(2), Validators.maxLength(
       display: grid;
       margin: 0;
       padding: var(--space-12) var(--space-16);
-      border: 2px solid var(--color-border-light);
+      border: 1px solid var(--color-border-dark);
+      background: var(--color-surface-dark-high);
       border-radius: var(--radius-image);
     }
     .role__valeur small {
-      color: var(--color-text-light-secondary);
+      color: var(--color-text-dark-secondary);
       font: var(--font-body-s);
     }
     .actions {
