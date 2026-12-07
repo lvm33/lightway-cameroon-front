@@ -1,64 +1,129 @@
+/* Plein écran sombre : la route en fond, un panneau étroit centré (pas de feuille blanche). */
 .page {
+  position: relative;
+  isolation: isolate;
   min-height: 100dvh;
-  padding: var(--space-32);
   display: grid;
-  place-items: center;
-}
-.cadre {
-  width: 100%;
-  max-width: 1440px;
-  min-height: min(820px, calc(100dvh - 2 * var(--space-32)));
-  display: grid;
-  grid-template-columns: minmax(400px, 460px) 1fr;
-  border: 1px solid var(--color-border-dark);
-  border-radius: var(--radius-card);
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  padding: var(--space-48) var(--space-16) var(--space-24);
   overflow: hidden;
-  background: var(--color-surface-dark);
-}
-
-/* Feuille claire */
-.feuille {
-  display: flex;
-  flex-flow: column;
-  padding: var(--space-32) var(--space-48);
-  background: var(--color-surface-light);
-  color: var(--color-text-light);
-}
-.entete {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-12);
-}
-.badge {
-  padding: var(--space-4) var(--space-12);
-  border-radius: var(--radius-pill);
   background: var(--color-black);
   color: var(--color-white);
-  font: var(--font-caption);
 }
-.contenu {
-  flex: 1;
+.fond,
+.voile {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.fond {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  filter: saturate(0.85);
+}
+/* Faisceau : la route reste visible au centre, les côtés plongent dans le noir. */
+.voile {
+  background:
+    radial-gradient(ellipse 24% 18% at 50% 30%, rgb(0 0 0 / 55%), transparent),
+    linear-gradient(
+      90deg,
+      rgb(0 0 0 / 96%) 0%,
+      rgb(0 0 0 / 82%) 32%,
+      rgb(0 0 0 / 45%) 50%,
+      rgb(0 0 0 / 82%) 68%,
+      rgb(0 0 0 / 96%) 100%
+    ),
+    linear-gradient(180deg, rgb(0 0 0 / 50%) 0%, transparent 35%, rgb(0 0 0 / 55%) 100%);
+}
+
+.panneau {
+  align-self: center;
+  width: 100%;
+  max-width: 400px;
   display: flex;
   flex-flow: column;
-  justify-content: center;
   gap: var(--space-16);
-  padding: var(--space-48) 0;
+  text-align: center;
+}
+.logo {
+  align-self: center;
+  margin-bottom: var(--space-16);
 }
 .titre {
   font: var(--font-display);
+  text-wrap: balance;
 }
 .sous-titre {
   font: var(--font-body-s);
-  color: var(--color-text-light-secondary);
+  color: var(--color-text-dark-secondary);
+  text-wrap: pretty;
 }
+.sous-titre strong {
+  color: var(--color-white);
+}
+.separateur {
+  width: 100%;
+  margin: var(--space-8) 0;
+  border: 0;
+  border-top: 1px solid var(--color-border-dark);
+}
+
+/* Messages sur fond sombre. */
+.lw-alert {
+  text-align: left;
+}
+.lw-alert--info {
+  background: var(--color-surface-dark-high);
+  color: var(--color-white);
+}
+.lw-alert--error {
+  background: rgb(217 45 32 / 16%);
+  color: #ffb4ab;
+}
+
 .formulaire {
   display: grid;
-  gap: var(--space-16);
-  margin-top: var(--space-8);
+  gap: var(--space-12);
+  text-align: left;
 }
 .formulaire .lw-button {
   margin-top: var(--space-8);
+}
+/* Champs sombres translucides, icône à gauche. */
+.champ {
+  border: 1px solid var(--color-border-dark);
+  background: rgb(26 26 26 / 72%);
+  color: var(--color-white);
+  backdrop-filter: blur(6px);
+}
+.champ::placeholder {
+  color: var(--color-text-dark-secondary);
+}
+.champ:focus {
+  border-color: var(--color-white);
+}
+.icone-champ + .champ {
+  padding-left: 48px;
+}
+.icone-champ {
+  position: absolute;
+  left: var(--space-16);
+  z-index: 1;
+  color: var(--color-text-dark-secondary);
+  pointer-events: none;
+}
+.lw-field__action {
+  color: var(--color-text-dark-secondary);
+}
+.lw-field__action:hover {
+  color: var(--color-white);
+}
+.lw-field__error {
+  padding-left: var(--space-16);
+  color: #ff8a80;
 }
 .code {
   text-align: center;
@@ -66,192 +131,44 @@
   letter-spacing: 0.5em;
   padding-left: calc(var(--space-16) + 0.5em);
 }
-.note {
-  display: flex;
-  align-items: center;
-  gap: var(--space-8);
-  font: var(--font-caption);
-  color: var(--color-text-light-secondary);
-}
+
+/* Liens discrets sous le formulaire, comme « Close » dans la référence. */
 .actions-secondaires {
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
+  gap: var(--space-24);
 }
+.lien {
+  min-height: var(--control-height);
+  padding: 0 var(--space-8);
+  border: 0;
+  background: none;
+  color: var(--color-white);
+  font: var(--font-body-s);
+  font-weight: 600;
+  cursor: pointer;
+}
+.lien:hover:not(:disabled) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lien:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .pied {
+  margin-top: var(--space-32);
   font: var(--font-caption);
-  color: var(--color-text-light-secondary);
+  color: var(--color-text-dark-secondary);
+  text-align: center;
 }
 
-/* Panneau photo */
-.visuel {
-  position: relative;
-  overflow: hidden;
-  z-index: 0;
-}
-.photo {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 65%;
-  z-index: -2;
-}
-.voile {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(
-    180deg,
-    rgb(0 0 0 / 78%) 0%,
-    rgb(0 0 0 / 55%) 34%,
-    rgb(0 0 0 / 0%) 60%
-  );
-}
-.accroche {
-  position: absolute;
-  top: var(--space-48);
-  left: var(--space-48);
-  max-width: 420px;
-  display: grid;
-  gap: var(--space-12);
-}
-.accroche__titre {
-  font: var(--font-display);
-}
-.accroche__texte {
-  font: var(--font-body);
-  color: #e6e6e6;
-}
-
-.tuile-icone,
-.bandeau,
-.file {
-  position: absolute;
-  box-shadow: var(--shadow-floating);
-}
-.tuile-icone {
-  top: 44%;
-  left: 14%;
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: var(--radius-image);
-  background: var(--color-primary);
-  color: var(--color-black);
-}
-.bandeau {
-  top: 58%;
-  left: 10%;
-  display: flex;
-  align-items: center;
-  gap: var(--space-12);
-  padding: var(--space-12);
-  padding-right: var(--space-24);
-  border-radius: var(--radius-card);
-  background: var(--color-primary);
-  color: var(--color-black);
-}
-.bandeau__pastille {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--color-black);
-  color: var(--color-primary);
-}
-.bandeau strong,
-.file__texte strong {
-  display: block;
-  font: var(--font-h3);
-}
-.bandeau small,
-.file__texte small {
-  display: block;
-  font: var(--font-caption);
-}
-.file {
-  right: var(--space-48);
-  bottom: var(--space-48);
-  width: 300px;
-  display: grid;
-  gap: var(--space-8);
-  padding: var(--space-16);
-  border-radius: var(--radius-card);
-  background: var(--color-surface-light);
-  color: var(--color-text-light);
-}
-.file__titre {
-  font: var(--font-caption);
-  color: var(--color-text-light-secondary);
-}
-.file__ligne {
-  display: flex;
-  align-items: center;
-  gap: var(--space-12);
-  padding: var(--space-8) var(--space-12);
-  border-radius: var(--radius-image);
-  background: var(--color-background-light);
-}
-.file__texte {
-  flex: 1;
-}
-.file__texte small {
-  color: var(--color-text-light-secondary);
-}
-.point {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-}
-.point--accident {
-  background: var(--alert-accident);
-}
-.point--controle {
-  background: var(--alert-controle);
-}
-.puce {
-  padding: var(--space-4) var(--space-12);
-  border: 1.5px solid var(--color-black);
-  border-radius: var(--radius-pill);
-  font: var(--font-caption);
-}
-.puce--valider {
-  border-color: var(--color-primary);
-  background: var(--color-primary);
-}
-
-/* Tablette et mobile : formulaire seul, feuille centrée sur fond noir. */
-@media (max-width: 1023px) {
-  .page {
-    padding: var(--space-24);
-  }
-  .cadre {
-    grid-template-columns: 1fr;
-    max-width: 480px;
-    min-height: auto;
-  }
-  .visuel {
-    display: none;
-  }
-}
 @media (max-width: 599px) {
   .page {
-    padding: 0;
-    place-items: stretch;
+    padding-top: var(--space-32);
   }
-  .cadre {
-    border: 0;
-    border-radius: 0;
-    max-width: none;
-  }
-  .feuille {
-    min-height: 100dvh;
-    padding: var(--space-24) var(--space-16);
-  }
-  .entete {
-    flex-wrap: wrap;
+  .titre {
+    font: var(--font-h1);
   }
 }

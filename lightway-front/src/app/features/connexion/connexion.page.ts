@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService, type ResultatConnexion } from '../../core/auth/auth.service';
 import { messageErreur } from '../../core/auth/messages-erreur';
+import { Icone } from '../../shared/icone/icone';
 import { Logo } from '../../shared/logo/logo';
 
 type Etape = 'identifiants' | 'code';
@@ -20,7 +21,7 @@ export function masquerEmail(email: string): string {
  */
 @Component({
   selector: 'lw-connexion-page',
-  imports: [ReactiveFormsModule, Logo],
+  imports: [ReactiveFormsModule, Icone, Logo],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './connexion.page.html',
   styleUrl: './connexion.page.css',
